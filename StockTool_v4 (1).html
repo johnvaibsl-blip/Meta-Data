@@ -1,0 +1,2710 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>StockTool Pro</title>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+    <style>
+        :root {
+            --bg-primary: #0a0a0a;
+            --bg-secondary: #141414;
+            --bg-accent: #1e1e1e;
+            --bg-card: #1a1a1a;
+            --text-primary: #f0f0f0;
+            --text-secondary: #888;
+            --text-muted: #555;
+            --accent: #ffd60a;
+            --accent-hover: #ffe53d;
+            --accent-dim: rgba(255,214,10,0.12);
+            --orange: #ff6200;
+            --orange-dim: rgba(255,98,0,0.12);
+            --green: #00d68f;
+            --red: #ff4444;
+            --border: #2a2a2a;
+            --border-light: #333;
+            --shadow: 0 4px 24px rgba(0,0,0,0.4);
+            --radius: 10px;
+            --sidebar-w: 300px;
+        }
+        html[data-theme="light"] {
+            --bg-primary: #f2f2f2;
+            --bg-secondary: #ffffff;
+            --bg-accent: #e8e8e8;
+            --bg-card: #fafafa;
+            --text-primary: #111;
+            --text-secondary: #555;
+            --text-muted: #999;
+            --border: #ddd;
+            --border-light: #ccc;
+            --shadow: 0 4px 24px rgba(0,0,0,0.1);
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Space Grotesk', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+            transition: background 0.3s, color 0.3s;
+        }
+        .sidebar {
+            position: fixed; left: 0; top: 0; bottom: 0;
+            width: var(--sidebar-w);
+            background: var(--bg-secondary);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            z-index: 100;
+        }
+        .sidebar-header {
+            padding: 20px 18px 16px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-shrink: 0;
+        }
+        .logo { font-size: 20px; font-weight: 700; color: var(--accent); letter-spacing: -0.5px; }
+        .logo span { color: var(--text-secondary); font-weight: 400; }
+        .theme-toggle {
+            background: var(--bg-accent);
+            border: 1px solid var(--border);
+            color: var(--text-primary);
+            width: 36px; height: 36px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 18px;
+            display: flex; align-items: center; justify-content: center;
+            transition: all 0.2s;
+        }
+        .theme-toggle:hover { border-color: var(--accent); }
+        .sidebar-nav { padding: 12px; border-bottom: 1px solid var(--border); flex-shrink: 0; }
+        .nav-btn {
+            width: 100%;
+            background: transparent;
+            color: var(--text-secondary);
+            border: none;
+            padding: 11px 14px;
+            margin-bottom: 4px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 14px;
+            border-radius: 8px;
+            transition: all 0.2s;
+            text-align: left;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-family: 'Space Grotesk', sans-serif;
+        }
+        .nav-btn .icon { font-size: 17px; }
+        .nav-btn:hover { background: var(--bg-accent); color: var(--text-primary); }
+        .nav-btn.active { background: var(--accent-dim); color: var(--accent); border: 1px solid rgba(255,214,10,0.25); }
+        .sidebar-content { flex: 1; overflow-y: auto; padding: 14px; }
+        .sidebar-content::-webkit-scrollbar { width: 4px; }
+        .sidebar-content::-webkit-scrollbar-thumb { background: var(--border-light); border-radius: 4px; }
+        .section-label {
+            font-size: 10px;
+            font-weight: 700;
+            color: var(--orange);
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            margin: 18px 0 8px;
+        }
+        .section-label:first-child { margin-top: 4px; }
+        .field { margin-bottom: 12px; }
+        .field label { display: block; font-size: 12px; color: var(--text-secondary); margin-bottom: 5px; font-weight: 500; }
+        input[type="text"], input[type="password"], select, textarea {
+            width: 100%;
+            background: var(--bg-accent);
+            color: var(--text-primary);
+            border: 1px solid var(--border);
+            padding: 10px 12px;
+            border-radius: var(--radius);
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 13px;
+            transition: border 0.2s;
+        }
+        input[type="text"]:focus, input[type="password"]:focus, select:focus, textarea:focus {
+            outline: none; border-color: var(--accent);
+        }
+        select { cursor: pointer; }
+        .range-row {
+            display: flex; align-items: center; gap: 10px; margin-bottom: 10px;
+        }
+        .range-row label { font-size: 12px; color: var(--text-secondary); flex: 1; min-width: 0; }
+        .range-row input[type="range"] { width: 80px; accent-color: var(--accent); }
+        .range-row .val {
+            font-size: 13px; font-weight: 700; color: var(--accent);
+            min-width: 24px; text-align: right; font-family: 'JetBrains Mono', monospace;
+        }
+        .toggle-row {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 7px 0; font-size: 13px; border-bottom: 1px solid var(--border);
+        }
+        .toggle-row:last-child { border-bottom: none; }
+        .toggle-row input[type="checkbox"] { width: 16px; height: 16px; accent-color: var(--accent); cursor: pointer; }
+        .chip-grid { display: flex; flex-wrap: wrap; gap: 6px; }
+        .chip {
+            background: var(--bg-accent); border: 1px solid var(--border); border-radius: 6px;
+            padding: 5px 10px; font-size: 12px; cursor: pointer; transition: all 0.2s;
+            display: flex; align-items: center; gap: 5px; color: var(--text-secondary);
+        }
+        .chip input { display: none; }
+        .chip.checked, .chip:has(input:checked) { background: var(--accent-dim); border-color: rgba(255,214,10,0.4); color: var(--accent); }
+        .btn-row { display: flex; gap: 8px; }
+        .btn {
+            background: var(--accent); color: #000; font-weight: 700; border: none;
+            border-radius: var(--radius); padding: 11px 0; cursor: pointer;
+            transition: all 0.2s; font-family: 'Space Grotesk', sans-serif; font-size: 13px; flex: 1;
+        }
+        .btn:hover { background: var(--accent-hover); transform: translateY(-1px); }
+        .btn:active { transform: translateY(0); }
+        .btn.secondary { background: var(--bg-accent); color: var(--text-primary); border: 1px solid var(--border); }
+        .btn.secondary:hover { border-color: var(--accent); color: var(--accent); background: var(--bg-accent); }
+        .btn.danger { background: var(--red); color: #fff; }
+        .btn.danger:hover { background: #ff6666; }
+        .btn.sm { padding: 7px 14px; font-size: 12px; flex: none; }
+        .provider-tabs { display: flex; gap: 4px; background: var(--bg-accent); border-radius: 8px; padding: 4px; margin-bottom: 10px; }
+        .provider-tab { flex: 1; padding: 6px 8px; border: none; border-radius: 6px; background: transparent; color: var(--text-secondary); font-size: 12px; font-weight: 600; cursor: pointer; font-family: 'Space Grotesk', sans-serif; transition: all 0.2s; }
+        .provider-tab.active { background: var(--bg-secondary); color: var(--accent); }
+        .api-key-entry { position: relative; }
+        .api-key-entry input { padding-right: 36px; }
+        .toggle-vis { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); background: none; border: none; cursor: pointer; color: var(--text-secondary); font-size: 16px; }
+        .key-list { display: flex; flex-direction: column; gap: 6px; }
+        .key-item { background: var(--bg-accent); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; display: flex; align-items: center; gap: 8px; font-size: 12px; }
+        .key-item .key-label { font-weight: 600; color: var(--text-secondary); flex: 1; }
+        .key-item .key-val { font-family: 'JetBrains Mono', monospace; color: var(--text-muted); font-size: 11px; flex: 2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .key-item .key-del { background: none; border: none; color: var(--red); cursor: pointer; font-size: 16px; padding: 0 2px; }
+        .key-item .key-use { background: var(--accent-dim); border: 1px solid rgba(255,214,10,0.3); color: var(--accent); border-radius: 5px; padding: 2px 8px; font-size: 11px; cursor: pointer; font-weight: 600; }
+        .history-list { display: flex; flex-direction: column; gap: 6px; }
+        .history-item { background: var(--bg-accent); border: 1px solid var(--border); border-radius: 8px; padding: 10px; cursor: pointer; transition: all 0.2s; }
+        .history-item:hover { border-color: var(--accent); }
+        .history-item .h-mode { font-size: 10px; font-weight: 700; color: var(--orange); text-transform: uppercase; }
+        .history-item .h-title { font-size: 13px; font-weight: 600; margin: 2px 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .history-item .h-time { font-size: 11px; color: var(--text-muted); }
+        .history-item .h-del { float: right; background: none; border: none; color: var(--red); cursor: pointer; font-size: 14px; }
+        .empty-history { text-align: center; padding: 20px; color: var(--text-muted); font-size: 13px; }
+        .main { margin-left: var(--sidebar-w); width: calc(100% - var(--sidebar-w)); height: 100vh; overflow-y: auto; display: flex; flex-direction: column; }
+        .main::-webkit-scrollbar { width: 6px; }
+        .main::-webkit-scrollbar-thumb { background: var(--border-light); border-radius: 4px; }
+        .main-header { padding: 28px 36px 0; flex-shrink: 0; }
+        .main-header h1 { font-size: 26px; font-weight: 700; color: var(--accent); margin-bottom: 4px; }
+        .main-header p { color: var(--text-secondary); font-size: 14px; }
+        .main-body { padding: 24px 36px 36px; flex: 1; }
+        #drop-zone {
+            border: 2px dashed var(--border-light); border-radius: 14px; padding: 50px 20px;
+            text-align: center; background: var(--bg-secondary); transition: all 0.25s;
+            cursor: pointer; margin-bottom: 24px;
+        }
+        #drop-zone.dragover { border-color: var(--accent); background: var(--accent-dim); }
+        #drop-zone .drop-icon { font-size: 40px; margin-bottom: 12px; }
+        #drop-zone p { color: var(--text-secondary); font-size: 15px; margin-bottom: 6px; }
+        #drop-zone small { color: var(--text-muted); font-size: 13px; }
+        .upload-btn-label { background: var(--accent); color: #000; padding: 12px 28px; border-radius: 8px; cursor: pointer; font-weight: 700; font-size: 14px; display: inline-block; margin-top: 14px; transition: all 0.2s; }
+        .upload-btn-label:hover { background: var(--accent-hover); }
+        #file-upload { display: none; }
+        #previews { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 14px; margin-bottom: 20px; }
+        .preview-item { background: var(--bg-accent); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; transition: all 0.2s; position: relative; }
+        .preview-item:hover { border-color: var(--accent); }
+        .preview-item img { width: 100%; height: 140px; object-fit: cover; display: block; background: #000; }
+        .preview-item .pname { padding: 8px 10px; font-size: 12px; color: var(--text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .preview-item .pbadge { position: absolute; top: 6px; right: 6px; background: rgba(0,0,0,0.7); color: var(--accent); font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 4px; }
+        .lightbox { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.92); z-index: 999; align-items: center; justify-content: center; flex-direction: column; }
+        .lightbox.open { display: flex; }
+        .lightbox img { max-width: 85vw; max-height: 80vh; border-radius: 10px; object-fit: contain; }
+        .lightbox .lb-close { position: absolute; top: 20px; right: 26px; font-size: 32px; cursor: pointer; color: #fff; background: none; border: none; }
+        .lightbox .lb-caption { color: #ccc; font-size: 14px; margin-top: 14px; }
+        .lightbox .lb-meta-info { color: var(--accent); font-size: 12px; margin-top: 6px; font-family: 'JetBrains Mono', monospace; }
+        .actions-bar { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
+        .actions-bar .btn { flex: none; padding: 11px 20px; }
+        .output-box { background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 12px; padding: 20px; margin-top: 16px; min-height: 80px; max-height: 55vh; overflow-y: auto; white-space: pre-wrap; word-break: break-word; font-size: 14px; line-height: 1.7; }
+        .output-box::-webkit-scrollbar { width: 5px; }
+        .output-box::-webkit-scrollbar-thumb { background: var(--border-light); border-radius: 4px; }
+        .result-item { background: var(--bg-accent); border: 1px solid var(--border); border-radius: 10px; padding: 16px 18px; margin-bottom: 14px; transition: all 0.2s; }
+        .result-item:hover { border-color: var(--border-light); }
+        .result-item .r-filename { color: var(--accent); font-weight: 700; font-size: 13px; margin-bottom: 8px; display: flex; align-items: center; justify-content: space-between; }
+        .result-item .r-filename .r-actions { display: flex; gap: 6px; align-items: center; }
+        .result-item .r-copy { background: var(--bg-secondary); border: 1px solid var(--border); color: var(--text-secondary); border-radius: 5px; padding: 3px 9px; font-size: 11px; cursor: pointer; transition: all 0.2s; }
+        .result-item .r-copy:hover { color: var(--accent); border-color: var(--accent); }
+        .result-item .r-dl { background: var(--bg-secondary); border: 1px solid var(--green); color: var(--green); border-radius: 5px; padding: 3px 9px; font-size: 11px; cursor: pointer; transition: all 0.2s; font-weight: 600; }
+        .result-item .r-dl:hover { background: rgba(0,214,143,0.1); }
+        .result-item pre { white-space: pre-wrap; word-wrap: break-word; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--text-secondary); line-height: 1.8; }
+        .status-msg { display: flex; align-items: center; gap: 10px; padding: 14px 18px; border-radius: 10px; font-size: 14px; font-weight: 600; }
+        .status-msg.loading { background: var(--accent-dim); color: var(--accent); }
+        .status-msg.error { background: rgba(255,68,68,0.1); color: var(--red); }
+        .status-msg.success { background: rgba(0,214,143,0.1); color: var(--green); }
+        .spin { display: inline-block; animation: spin 0.8s linear infinite; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        #prompt-main textarea { width: 100%; min-height: 100px; margin-bottom: 14px; resize: vertical; }
+        .prompt-item { background: var(--bg-accent); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; margin-bottom: 10px; display: flex; align-items: flex-start; gap: 12px; }
+        .prompt-item .pnum { font-size: 11px; font-weight: 700; color: var(--accent); font-family: 'JetBrains Mono', monospace; min-width: 24px; margin-top: 2px; }
+        .prompt-item .ptext { flex: 1; font-size: 13px; line-height: 1.7; }
+        .prompt-item .pcopy { background: none; border: 1px solid var(--border); color: var(--text-muted); border-radius: 6px; padding: 4px 8px; font-size: 12px; cursor: pointer; flex-shrink: 0; transition: all 0.2s; }
+        .prompt-item .pcopy:hover { color: var(--accent); border-color: var(--accent); }
+        #video-script-area textarea { width: 100%; min-height: 100px; resize: vertical; }
+        .history-grid { display: flex; flex-direction: column; gap: 10px; }
+        .history-card { background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 12px; padding: 16px 18px; display: flex; align-items: center; gap: 14px; cursor: pointer; transition: all 0.2s; }
+        .history-card:hover { border-color: var(--accent); background: var(--accent-dim); }
+        .history-card .hc-icon { font-size: 24px; }
+        .history-card .hc-info { flex: 1; min-width: 0; }
+        .history-card .hc-mode { font-size: 10px; font-weight: 700; color: var(--orange); text-transform: uppercase; }
+        .history-card .hc-title { font-size: 14px; font-weight: 600; margin: 2px 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .history-card .hc-time { font-size: 12px; color: var(--text-muted); }
+        .history-card .hc-del { background: none; border: none; color: var(--text-muted); cursor: pointer; font-size: 18px; padding: 4px; border-radius: 6px; transition: all 0.2s; }
+        .history-card .hc-del:hover { color: var(--red); }
+        .tab-pane { display: none; }
+        .tab-pane.active { display: block; }
+        #toast { position: fixed; bottom: 28px; right: 28px; background: var(--bg-secondary); border: 1px solid var(--border-light); color: var(--text-primary); padding: 12px 20px; border-radius: 10px; font-size: 14px; font-weight: 600; z-index: 9999; opacity: 0; transform: translateY(12px); transition: all 0.3s; box-shadow: var(--shadow); max-width: 300px; }
+        #toast.show { opacity: 1; transform: translateY(0); }
+        #toast.success { border-color: var(--green); color: var(--green); }
+        #toast.error { border-color: var(--red); color: var(--red); }
+        .badge { background: var(--orange); color: #fff; font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 4px; vertical-align: middle; margin-left: 4px; }
+        ::-webkit-scrollbar { width: 5px; }
+        ::-webkit-scrollbar-thumb { background: var(--border-light); border-radius: 10px; }
+    </style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+    <div class="sidebar-header">
+        <div class="logo">Stock<span>Tool</span> Pro</div>
+        <button class="theme-toggle" id="theme-btn" title="Toggle theme">🌙</button>
+    </div>
+    <div class="sidebar-nav">
+        <button class="nav-btn active" id="nav-meta"><span class="icon">🏷️</span> Meta Data</button>
+        <button class="nav-btn" id="nav-prompt"><span class="icon">💡</span> Image Prompt</button>
+        <button class="nav-btn" id="nav-video"><span class="icon">🎬</span> Video Script</button>
+        <button class="nav-btn" id="nav-history"><span class="icon">📂</span> History <span class="badge" id="history-badge">0</span></button>
+    </div>
+    <div class="sidebar-content">
+
+        <!-- META SIDEBAR -->
+        <div id="meta-sidebar">
+            <div class="section-label">Title Settings</div>
+            <div class="range-row">
+                <label>Min Title Words</label>
+                <input type="range" id="min-title-words" min="5" max="29" value="5" />
+                <span class="val" id="min-title-words-val">5</span>
+            </div>
+            <div class="range-row">
+                <label>Max Title Words</label>
+                <input type="range" id="max-title-words" min="6" max="30" value="20" />
+                <span class="val" id="max-title-words-val">20</span>
+            </div>
+
+            <div class="section-label">File Name Settings</div>
+            <div class="range-row">
+                <label>File Name Word Count</label>
+                <input type="range" id="filename-words" min="5" max="40" value="10" />
+                <span class="val" id="filename-words-val">10</span>
+            </div>
+
+            <div class="section-label">Keyword Settings</div>
+            <div class="range-row">
+                <label>Min Keywords</label>
+                <input type="range" id="min-keywords" min="10" max="30" value="20" />
+                <span class="val" id="min-keywords-val">20</span>
+            </div>
+            <div class="range-row">
+                <label>Max Keywords</label>
+                <input type="range" id="max-keywords" min="20" max="50" value="40" />
+                <span class="val" id="max-keywords-val">40</span>
+            </div>
+
+            <div class="section-label">Image Settings</div>
+            <div class="toggle-row">Single Word Keywords <input type="checkbox" id="single-word-keywords" checked /></div>
+            <div class="toggle-row">Include Description <input type="checkbox" id="include-desc" checked /></div>
+            <!-- hidden inputs kept for JS compatibility -->
+            <input type="checkbox" id="silhouette" style="display:none" />
+            <input type="checkbox" id="custom-prompt" style="display:none" />
+            <input type="checkbox" id="white-bg" style="display:none" />
+            <input type="checkbox" id="transparent-bg" style="display:none" />
+            <input type="checkbox" id="prohibited-words" style="display:none" />
+
+            <div class="section-label">API Provider</div>
+            <div id="meta-api-section"></div>
+        </div>
+
+        <!-- PROMPT SIDEBAR -->
+        <div id="prompt-sidebar" style="display:none;">
+            <div class="section-label">Image Style</div>
+            <div class="chip-grid">
+                <label class="chip"><input type="checkbox" class="modifier" value="Silhouette"><span>🖤 Silhouette</span></label>
+                <label class="chip"><input type="checkbox" class="modifier" value="Custom Prompt"><span>✏️ Custom Prompt</span></label>
+                <label class="chip"><input type="checkbox" class="modifier" value="White background"><span>⬜ White BG</span></label>
+                <label class="chip"><input type="checkbox" class="modifier" value="Transparent background"><span>🔲 Transparent BG</span></label>
+                <label class="chip"><input type="checkbox" class="modifier" value="2D illustration"><span>🎨 2D Illustration</span></label>
+                <label class="chip"><input type="checkbox" class="modifier" value="3D render"><span>🧊 3D</span></label>
+            </div>
+            <div class="section-label">API Provider</div>
+            <div id="prompt-api-section"></div>
+        </div>
+
+        <!-- VIDEO SIDEBAR -->
+        <div id="video-sidebar" style="display:none;">
+            <div class="section-label">Video Settings</div>
+            <div class="field">
+                <label>Video Length</label>
+                <select id="video-length">
+                    <option value="8">8 seconds</option>
+                    <option value="20">20 seconds</option>
+                    <option value="30">30 seconds</option>
+                    <option value="60">1 minute</option>
+                    <option value="180">3 minutes</option>
+                    <option value="480">8 minutes</option>
+                    <option value="900">15 minutes</option>
+                    <option value="1800">30 minutes</option>
+                    <option value="3600">60 minutes</option>
+                </select>
+            </div>
+            <div class="range-row">
+                <label>Scenes</label>
+                <input type="range" id="scene-qty" min="1" max="50" value="10" />
+                <span class="val" id="scene-qty-val">10</span>
+            </div>
+            <div class="section-label">API Provider</div>
+            <div id="video-api-section"></div>
+        </div>
+
+        <!-- HISTORY SIDEBAR -->
+        <div id="history-sidebar" style="display:none;">
+            <div class="section-label">Session History</div>
+            <div id="sidebar-history-list" class="history-list"></div>
+            <div style="margin-top: 12px;">
+                <button class="btn danger sm" onclick="clearAllHistory()" style="width:100%">🗑️ Clear All History</button>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+    <!-- META DATA MODE -->
+    <div id="meta-main">
+        <div class="main-header">
+            <h1>🏷️ Meta Data Generator</h1>
+            <p>Upload images to generate SEO-optimised titles, keywords, descriptions & categories. Supports JPG, PNG, WebP.</p>
+        </div>
+        <div class="main-body">
+            <div id="drop-zone">
+                <div class="drop-icon">📁</div>
+                <p>Drag & drop files here</p>
+                <small>JPG · PNG · WebP • Multiple files • Max 200MB each</small><br>
+                <label class="upload-btn-label" for="file-upload">Choose Files</label>
+                <input type="file" id="file-upload" multiple accept=".jpg,.jpeg,.png,.webp,.svg,.eps,.ai,.mp4,.m4v" />
+            </div>
+            <div id="previews"></div>
+            <div class="actions-bar">
+                <button class="btn" id="generate-meta">⚡ Generate Metadata</button>
+                <button class="btn secondary" id="clear-meta">🗑️ Clear</button>
+                <button class="btn secondary" id="export-csv">📄 Export CSV</button>
+                <button class="btn secondary" id="export-json">📦 Export JSON</button>
+                <button class="btn secondary" id="copy-all-meta" style="display:none;">📋 Copy All</button>
+                <button class="btn secondary" id="save-project">💾 Save Project</button>
+                <button class="btn secondary" id="download-all-zip" style="display:none;">📦 Download All ZIP</button>
+            </div>
+            <div id="auto-embed-notice" style="display:none; background:rgba(0,214,143,0.08); border:1px solid rgba(0,214,143,0.3); border-radius:10px; padding:12px 16px; margin-bottom:12px; font-size:13px; color:var(--green); align-items:center; gap:10px;">
+                ✅ <strong>Auto-Embed Active:</strong> Generated Title &amp; Description are automatically written into each file's EXIF/IPTC/XMP metadata (Title, Tags, Comments). Download করলে embedded metadata সহ file পাবেন।
+            </div>
+            <div id="meta-output"></div>
+        </div>
+    </div>
+
+    <!-- PROMPT MODE -->
+    <div id="prompt-main" style="display:none;">
+        <div class="main-header">
+            <h1>💡 Image Prompt Generator</h1>
+            <p>Generate detailed, stock-safe prompts for AI image creation</p>
+        </div>
+        <div class="main-body">
+            <textarea id="topic" rows="4" placeholder="Describe your concept or topic in detail... e.g. 'A business professional working from home with natural lighting'"></textarea>
+            <div class="actions-bar" style="margin-bottom:14px;">
+                <div class="field" style="margin:0; flex:1; max-width:180px;">
+                    <select id="prompt-count">
+                        <option value="1" selected>1 Prompt</option>
+                        <option value="5">5 Prompts</option>
+                        <option value="10">10 Prompts</option>
+                        <option value="20">20 Prompts</option>
+                        <option value="50">50 Prompts</option>
+                        <option value="100">100 Prompts</option>
+                    </select>
+                </div>
+            </div>
+            <div class="actions-bar">
+                <button class="btn" id="generate-prompts">⚡ Generate Prompts</button>
+                <button class="btn secondary" id="enhance-prompts" style="display:none;">✨ Enhance</button>
+                <button class="btn secondary" id="copy-all">📋 Copy All</button>
+                <button class="btn secondary" id="save-prompts">💾 Save</button>
+            </div>
+            <div id="prompt-output" class="output-box" style="display:none;"></div>
+        </div>
+    </div>
+
+    <!-- VIDEO SCRIPT MODE -->
+    <div id="video-script-area" style="display:none;">
+        <div class="main-header">
+            <h1>🎬 Video Script Generator</h1>
+            <p>Write and enhance professional video scripts from your concept</p>
+        </div>
+        <div class="main-body">
+            <textarea id="video-script-textarea" rows="4" placeholder="Type or paste your video idea or concept..."></textarea>
+            <div class="actions-bar">
+                <button class="btn" id="write-script">⚡ Write Script</button>
+                <button class="btn secondary" id="enhance-script">✨ Enhance</button>
+                <button class="btn secondary" id="copy-video-script" style="">📋 Copy Script</button>
+                <button class="btn secondary" id="save-script">💾 Save</button>
+            </div>
+            <div id="video-script-output" class="output-box" style="display:none;"></div>
+        </div>
+    </div>
+
+    <!-- HISTORY MODE -->
+    <div id="history-main" style="display:none;">
+        <div class="main-header">
+            <h1>📂 Project History</h1>
+            <p>All your saved projects and generated content</p>
+        </div>
+        <div class="main-body">
+            <div class="actions-bar">
+                <button class="btn secondary" id="clear-history-btn">🗑️ Clear All</button>
+            </div>
+            <div id="history-grid" class="history-grid"></div>
+            <div id="history-detail" style="display:none; margin-top:20px;">
+                <div class="actions-bar">
+                    <button class="btn secondary sm" onclick="document.getElementById('history-detail').style.display='none'; document.getElementById('history-grid').style.display='flex'">← Back</button>
+                </div>
+                <div id="history-detail-content" class="output-box" style="max-height:65vh;"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Lightbox -->
+<div class="lightbox" id="lightbox">
+    <button class="lb-close" onclick="closeLightbox()">✕</button>
+    <img id="lb-img" src="" alt="Preview" />
+    <div class="lb-caption" id="lb-caption"></div>
+    <div class="lb-meta-info" id="lb-meta-info"></div>
+</div>
+
+<!-- Toast -->
+<div id="toast"></div>
+
+<script>
+// ==================== THEME ====================
+const themeBtn = document.getElementById('theme-btn');
+let isDark = localStorage.getItem('stp-theme') !== 'light';
+function applyTheme() {
+    document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+    themeBtn.textContent = isDark ? '🌙' : '☀️';
+    localStorage.setItem('stp-theme', isDark ? 'dark' : 'light');
+}
+applyTheme();
+themeBtn.onclick = () => { isDark = !isDark; applyTheme(); };
+
+// ==================== TOAST ====================
+function toast(msg, type='success') {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.className = 'show ' + type;
+    clearTimeout(t._tid);
+    t._tid = setTimeout(() => t.className = '', 2800);
+}
+
+// ==================== HISTORY ====================
+function getHistory() { try { return JSON.parse(localStorage.getItem('stp-history') || '[]'); } catch { return []; } }
+function saveHistory(h) { localStorage.setItem('stp-history', JSON.stringify(h)); updateHistoryBadge(); renderSidebarHistory(); }
+function addHistory(mode, title, content) {
+    const h = getHistory();
+    h.unshift({ id: Date.now(), mode, title, content, time: new Date().toLocaleString() });
+    if (h.length > 50) h.pop();
+    saveHistory(h);
+}
+function updateHistoryBadge() {
+    document.getElementById('history-badge').textContent = getHistory().length;
+}
+function renderSidebarHistory() {
+    const h = getHistory();
+    const el = document.getElementById('sidebar-history-list');
+    if (!h.length) { el.innerHTML = '<div class="empty-history">No history yet</div>'; return; }
+    el.innerHTML = h.slice(0, 8).map(item => `
+        <div class="history-item" onclick="loadHistoryItem(${item.id})">
+            <button class="h-del" onclick="event.stopPropagation(); deleteHistory(${item.id})">✕</button>
+            <div class="h-mode">${item.mode}</div>
+            <div class="h-title">${item.title}</div>
+            <div class="h-time">${item.time}</div>
+        </div>
+    `).join('');
+}
+function renderHistoryGrid() {
+    const h = getHistory();
+    const grid = document.getElementById('history-grid');
+    if (!h.length) { grid.innerHTML = '<div class="empty-history" style="padding:40px;text-align:center;color:var(--text-muted);">No saved history yet.</div>'; return; }
+    const icons = { 'Meta Data': '🏷️', 'Image Prompt': '💡', 'Video Script': '🎬' };
+    grid.innerHTML = h.map(item => `
+        <div class="history-card" onclick="showHistoryDetail(${item.id})">
+            <div class="hc-icon">${icons[item.mode] || '📄'}</div>
+            <div class="hc-info">
+                <div class="hc-mode">${item.mode}</div>
+                <div class="hc-title">${item.title}</div>
+                <div class="hc-time">${item.time}</div>
+            </div>
+            <button class="hc-del" onclick="event.stopPropagation(); deleteHistory(${item.id}); renderHistoryGrid();" title="Delete">🗑️</button>
+        </div>
+    `).join('');
+}
+function showHistoryDetail(id) {
+    const item = getHistory().find(x => x.id === id);
+    if (!item) return;
+    document.getElementById('history-grid').style.display = 'none';
+    document.getElementById('history-detail').style.display = 'block';
+    document.getElementById('history-detail-content').innerHTML = item.content;
+}
+function loadHistoryItem(id) {
+    const item = getHistory().find(x => x.id === id);
+    if (!item) return;
+    activate(item.mode === 'Meta Data' ? 'meta' : item.mode === 'Image Prompt' ? 'prompt' : 'video');
+    setTimeout(() => {
+        const targetOutput = item.mode === 'Meta Data' ? 'meta-output' : item.mode === 'Image Prompt' ? 'prompt-output' : 'video-script-output';
+        const el = document.getElementById(targetOutput);
+        if (el) { el.innerHTML = item.content; el.style.display = 'block'; }
+    }, 100);
+}
+function deleteHistory(id) {
+    saveHistory(getHistory().filter(x => x.id !== id));
+    renderHistoryGrid();
+}
+function clearAllHistory() {
+    if (!confirm('Clear all history?')) return;
+    localStorage.removeItem('stp-history');
+    updateHistoryBadge(); renderSidebarHistory(); renderHistoryGrid();
+}
+document.getElementById('clear-history-btn').onclick = clearAllHistory;
+updateHistoryBadge(); renderSidebarHistory();
+
+// ==================== API PROVIDER SYSTEM ====================
+const PROVIDERS = {
+    groq: {
+        name: 'Groq',
+        url: 'https://api.groq.com/openai/v1/chat/completions',
+        keyPlaceholder: 'gsk_...',
+        keyUrl: 'https://console.groq.com/keys',
+        models: ['llama-3.3-70b-versatile', 'meta-llama/llama-4-scout-17b-16e-instruct', 'gemma2-9b-it'],
+        defaultModel: 'llama-3.3-70b-versatile',
+        visionModel: 'meta-llama/llama-4-scout-17b-16e-instruct',
+    },
+    openai: {
+        name: 'OpenAI',
+        url: 'https://api.openai.com/v1/chat/completions',
+        keyPlaceholder: 'sk-...',
+        keyUrl: 'https://platform.openai.com/api-keys',
+        models: ['gpt-4o', 'gpt-4o-mini', 'gpt-4-turbo'],
+        defaultModel: 'gpt-4o-mini',
+        visionModel: 'gpt-4o',
+    },
+    mistral: {
+        name: 'Mistral AI',
+        url: 'https://api.mistral.ai/v1/chat/completions',
+        keyPlaceholder: 'mistral-api-key...',
+        keyUrl: 'https://console.mistral.ai/api-keys',
+        models: ['pixtral-12b-2409', 'mistral-large-latest', 'mistral-small-latest'],
+        defaultModel: 'pixtral-12b-2409',
+        visionModel: 'pixtral-12b-2409',
+    }
+};
+let activeProvider = localStorage.getItem('stp-provider') || 'groq';
+let savedKeys = JSON.parse(localStorage.getItem('stp-keys') || '{}');
+let activeModel = localStorage.getItem('stp-model') || PROVIDERS[activeProvider].defaultModel;
+function getApiKey() { return savedKeys[activeProvider] || ''; }
+function getApiUrl() { return PROVIDERS[activeProvider].url; }
+function getModel(vision=false) { return vision ? PROVIDERS[activeProvider].visionModel : (activeModel || PROVIDERS[activeProvider].defaultModel); }
+
+function buildApiSection(containerId) {
+    const c = document.getElementById(containerId);
+    if (!c) return;
+    c.innerHTML = `
+        <div class="provider-tabs">
+            ${Object.keys(PROVIDERS).map(k => `<button class="provider-tab ${k === activeProvider ? 'active' : ''}" onclick="switchProvider('${k}', '${containerId}')">${PROVIDERS[k].name}</button>`).join('')}
+        </div>
+        <div class="field">
+            <label>Model</label>
+            <select id="${containerId}-model" onchange="setModel(this.value)">
+                ${PROVIDERS[activeProvider].models.map(m => `<option value="${m}" ${m === activeModel ? 'selected' : ''}>${m}</option>`).join('')}
+            </select>
+        </div>
+        <div class="api-key-entry field">
+            <label>API Key</label>
+            <input type="password" id="${containerId}-key" placeholder="${PROVIDERS[activeProvider].keyPlaceholder}" value="${getApiKey()}" autocomplete="off" />
+            <button class="toggle-vis" onclick="toggleKeyVis('${containerId}-key')">👁️</button>
+        </div>
+        <div class="btn-row" style="margin-bottom:8px;">
+            <button class="btn sm" onclick="saveProviderKey('${containerId}')">Save Key</button>
+            <button class="btn secondary sm" onclick="window.open('${PROVIDERS[activeProvider].keyUrl}','_blank')">Get Key</button>
+        </div>
+        <div class="section-label">Saved Keys</div>
+        <div id="${containerId}-keylist" class="key-list">${buildKeyList(containerId)}</div>
+        <div style="display:flex;gap:6px;margin-top:8px;">
+            <input type="text" id="${containerId}-keylabel" placeholder="Key label (optional)" style="font-size:12px;padding:7px 10px;" />
+        </div>
+    `;
+}
+function buildKeyList(containerId) {
+    const multiKeys = JSON.parse(localStorage.getItem('stp-multikeys') || '[]');
+    if (!multiKeys.length) return '<div style="font-size:12px;color:var(--text-muted);padding:4px 0;">No saved keys</div>';
+    return multiKeys.map((k,i) => `
+        <div class="key-item">
+            <span class="key-label">${k.label || 'Key '+(i+1)}</span>
+            <span class="key-val">${k.provider}: ${k.key.slice(0,8)}...</span>
+            <button class="key-use" onclick="useMultiKey(${i}, '${containerId}')">Use</button>
+            <button class="key-del" onclick="delMultiKey(${i}, '${containerId}')">✕</button>
+        </div>
+    `).join('');
+}
+function switchProvider(p, cid) {
+    activeProvider = p; activeModel = PROVIDERS[p].defaultModel;
+    localStorage.setItem('stp-provider', p); localStorage.setItem('stp-model', activeModel);
+    buildApiSection(cid);
+    ['meta-api-section','prompt-api-section','video-api-section'].filter(x=>x!==cid).forEach(buildApiSection);
+}
+function setModel(v) { activeModel = v; localStorage.setItem('stp-model', v); }
+function toggleKeyVis(id) { const el = document.getElementById(id); el.type = el.type === 'password' ? 'text' : 'password'; }
+function saveProviderKey(cid) {
+    const keyEl = document.getElementById(cid+'-key');
+    const labelEl = document.getElementById(cid+'-keylabel');
+    const key = keyEl.value.trim();
+    if (!key) { toast('Enter an API key first', 'error'); return; }
+    savedKeys[activeProvider] = key;
+    localStorage.setItem('stp-keys', JSON.stringify(savedKeys));
+    const multiKeys = JSON.parse(localStorage.getItem('stp-multikeys') || '[]');
+    const label = (labelEl && labelEl.value.trim()) || '';
+    if (!multiKeys.find(k => k.key === key)) {
+        multiKeys.push({ key, provider: activeProvider, label });
+        localStorage.setItem('stp-multikeys', JSON.stringify(multiKeys));
+    }
+    if (labelEl) labelEl.value = '';
+    document.getElementById(cid+'-keylist').innerHTML = buildKeyList(cid);
+    toast('API Key saved! ✓');
+}
+function useMultiKey(i, cid) {
+    const multiKeys = JSON.parse(localStorage.getItem('stp-multikeys') || '[]');
+    const k = multiKeys[i]; if (!k) return;
+    activeProvider = k.provider; savedKeys[k.provider] = k.key;
+    localStorage.setItem('stp-keys', JSON.stringify(savedKeys));
+    localStorage.setItem('stp-provider', k.provider);
+    buildApiSection(cid);
+    ['meta-api-section','prompt-api-section','video-api-section'].filter(x=>x!==cid).forEach(buildApiSection);
+    toast('Switched to ' + (k.label || k.provider));
+}
+function delMultiKey(i, cid) {
+    const multiKeys = JSON.parse(localStorage.getItem('stp-multikeys') || '[]');
+    multiKeys.splice(i, 1);
+    localStorage.setItem('stp-multikeys', JSON.stringify(multiKeys));
+    document.getElementById(cid+'-keylist').innerHTML = buildKeyList(cid);
+}
+buildApiSection('meta-api-section');
+buildApiSection('prompt-api-section');
+buildApiSection('video-api-section');
+
+// ==================== AI CALL ====================
+async function callAI(messages, vision=false, temperature=0.7) {
+    const key = getApiKey();
+    if (!key) throw new Error('No API key saved. Add one in the sidebar.');
+    const resp = await fetch(getApiUrl(), {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ model: getModel(vision), messages, temperature, max_tokens: 2048 })
+    });
+    const data = await resp.json();
+    if (!resp.ok) throw new Error(data.error?.message || 'API Error');
+    return data.choices[0].message.content.replace(/\*/g, '');
+}
+
+// ==================== MODE SWITCHING ====================
+const MODES = ['meta', 'prompt', 'video', 'history'];
+const MAINS = { meta: 'meta-main', prompt: 'prompt-main', video: 'video-script-area', history: 'history-main' };
+const SIDEBARS = { meta: 'meta-sidebar', prompt: 'prompt-sidebar', video: 'video-sidebar', history: 'history-sidebar' };
+const NAVS = { meta: 'nav-meta', prompt: 'nav-prompt', video: 'nav-video', history: 'nav-history' };
+function activate(mode) {
+    MODES.forEach(m => {
+        document.getElementById(MAINS[m]).style.display = 'none';
+        document.getElementById(SIDEBARS[m]).style.display = 'none';
+        document.getElementById(NAVS[m]).classList.remove('active');
+    });
+    document.getElementById(MAINS[mode]).style.display = 'block';
+    document.getElementById(SIDEBARS[mode]).style.display = 'block';
+    document.getElementById(NAVS[mode]).classList.add('active');
+    if (mode === 'history') {
+        renderHistoryGrid();
+        document.getElementById('history-detail').style.display = 'none';
+        document.getElementById('history-grid').style.display = 'flex';
+    }
+}
+document.getElementById('nav-meta').onclick = () => activate('meta');
+document.getElementById('nav-prompt').onclick = () => activate('prompt');
+document.getElementById('nav-video').onclick = () => activate('video');
+document.getElementById('nav-history').onclick = () => activate('history');
+activate('meta');
+
+// ==================== SLIDERS ====================
+function bindSlider(id) {
+    const s = document.getElementById(id);
+    const v = document.getElementById(id + '-val');
+    if (!s || !v) return;
+    v.textContent = s.value;
+    s.oninput = () => v.textContent = s.value;
+}
+['min-title-words','max-title-words','filename-words','min-keywords','max-keywords','scene-qty'].forEach(bindSlider);
+
+// ==================== FILE HANDLING ====================
+let files = [];
+let fileMetaMap = {};
+const dropZone = document.getElementById('drop-zone');
+const fileInput = document.getElementById('file-upload');
+const previews = document.getElementById('previews');
+const metaOutput = document.getElementById('meta-output');
+
+dropZone.onclick = (e) => { if (e.target.tagName !== 'LABEL') fileInput.click(); };
+dropZone.ondragover = e => { e.preventDefault(); dropZone.classList.add('dragover'); };
+dropZone.ondragleave = () => dropZone.classList.remove('dragover');
+dropZone.ondrop = e => { e.preventDefault(); dropZone.classList.remove('dragover'); handleFiles(e.dataTransfer.files); };
+fileInput.onchange = e => handleFiles(e.target.files);
+
+async function createThumbnail(file, maxW=300, maxH=300) {
+    return new Promise((res) => {
+        const img = new Image();
+        const reader = new FileReader();
+        reader.onload = e => {
+            img.onload = () => {
+                let w = img.width, h = img.height;
+                if (w > maxW) { h *= maxW / w; w = maxW; }
+                if (h > maxH) { w *= maxH / h; h = maxH; }
+                const c = document.createElement('canvas');
+                c.width = w; c.height = h;
+                c.getContext('2d').drawImage(img, 0, 0, w, h);
+                c.toBlob(blob => res(new File([blob], file.name, { type: 'image/jpeg' })), 'image/jpeg', 0.75);
+            };
+            img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+    });
+}
+
+function getFileExt(filename) {
+    return filename.split('.').pop().toLowerCase();
+}
+
+// Detect ACTUAL file type from magic bytes (ignores extension)
+async function getActualFileType(file) {
+    const buf = await file.slice(0, 12).arrayBuffer();
+    const b = new Uint8Array(buf);
+    // JPEG: FF D8 FF
+    if (b[0]===0xFF && b[1]===0xD8 && b[2]===0xFF) return 'jpeg';
+    // PNG: 89 50 4E 47 0D 0A 1A 0A
+    if (b[0]===0x89 && b[1]===0x50 && b[2]===0x4E && b[3]===0x47 &&
+        b[4]===0x0D && b[5]===0x0A && b[6]===0x1A && b[7]===0x0A) return 'png';
+    // WebP: RIFF????WEBP
+    if (b[0]===0x52 && b[1]===0x49 && b[2]===0x46 && b[3]===0x46 &&
+        b[8]===0x57 && b[9]===0x45 && b[10]===0x42 && b[11]===0x50) return 'webp';
+    // Fallback to extension
+    const ext = getFileExt(file.name);
+    if (ext === 'jpg' || ext === 'jpeg') return 'jpeg';
+    if (ext === 'png') return 'png';
+    if (ext === 'webp') return 'webp';
+    return ext;
+}
+
+async function extractVideoThumbnail(file) {
+    return new Promise((resolve) => {
+        const video = document.createElement('video');
+        video.preload = 'metadata';
+        video.muted = true;
+        video.playsInline = true;
+        const url = URL.createObjectURL(file);
+        video.src = url;
+        video.onloadeddata = () => {
+            video.currentTime = Math.min(1.5, video.duration * 0.1);
+        };
+        video.onseeked = () => {
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.min(video.videoWidth, 300);
+            canvas.height = Math.round(canvas.width * video.videoHeight / video.videoWidth);
+            canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
+            URL.revokeObjectURL(url);
+            canvas.toBlob(blob => resolve(blob ? URL.createObjectURL(blob) : null), 'image/jpeg', 0.8);
+        };
+        video.onerror = () => { URL.revokeObjectURL(url); resolve(null); };
+        // Fallback
+        setTimeout(() => { if (!video.duration) { URL.revokeObjectURL(url); resolve(null); } }, 5000);
+    });
+}
+
+async function handleFiles(selectedFiles) {
+    files = []; previews.innerHTML = ''; fileMetaMap = {};
+    let skipped = [];
+    for (const file of selectedFiles) {
+        const ext = getFileExt(file.name);
+        const valid = ['jpg','jpeg','png','webp','svg','eps','ai','mp4','m4v'].includes(ext);
+        if (!valid) continue;
+        if (file.size > 200 * 1024 * 1024) { skipped.push(file.name); continue; }
+        let thumbFile = file;
+        let thumbUrl = null;
+        const isVideo = ['mp4','m4v'].includes(ext);
+        const isVectorText = ['eps','ai'].includes(ext);
+
+        if (['jpg','jpeg','png','webp'].includes(ext)) {
+            thumbFile = await createThumbnail(file);
+            thumbUrl = await getBase64(thumbFile);
+        } else if (ext === 'svg') {
+            thumbUrl = URL.createObjectURL(new Blob([await file.text()], {type:'image/svg+xml'}));
+        } else if (isVideo) {
+            thumbUrl = await extractVideoThumbnail(file);
+        }
+
+        files.push({ thumb: thumbFile, original: file, ext, isVideo, isVectorText });
+        const div = document.createElement('div');
+        div.className = 'preview-item';
+
+        if (thumbUrl) {
+            if (isVideo) {
+                const wrapper = document.createElement('div');
+                wrapper.style.cssText = 'position:relative;height:140px;overflow:hidden;background:#000;';
+                const img = document.createElement('img');
+                img.src = thumbUrl;
+                img.style.cssText = 'width:100%;height:140px;object-fit:cover;display:block;opacity:0.85;';
+                const overlay = document.createElement('div');
+                overlay.style.cssText = 'position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:36px;pointer-events:none;';
+                overlay.textContent = '▶';
+                wrapper.appendChild(img); wrapper.appendChild(overlay);
+                div.appendChild(wrapper);
+            } else {
+                const img = document.createElement('img');
+                img.src = thumbUrl;
+                img.onclick = () => openLightbox(thumbUrl, file.name, file.name);
+                img.style.cursor = 'zoom-in';
+                img.style.background = ext === 'svg' ? 'var(--bg-accent)' : '#fff';
+                div.appendChild(img);
+            }
+        } else {
+            const iconMap = { eps:'📐', ai:'🎨', mp4:'🎬', m4v:'🎬' };
+            const ph = document.createElement('div');
+            ph.style.cssText = 'height:140px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#888;font-weight:700;gap:6px;';
+            ph.innerHTML = `<span style="font-size:32px;">${iconMap[ext]||'📄'}</span><span style="font-size:12px;letter-spacing:1px;">${ext.toUpperCase()}</span>`;
+            div.appendChild(ph);
+        }
+        const badgeColors = { jpg:'#e8612c', jpeg:'#e8612c', png:'#3b82f6', webp:'#0d9488', svg:'#f59e0b', eps:'#8b5cf6', ai:'#ff6600', mp4:'#6366f1', m4v:'#6366f1' };
+        const extBadge = document.createElement('div');
+        extBadge.className = 'pbadge';
+        extBadge.textContent = ext.toUpperCase();
+        extBadge.style.background = badgeColors[ext] || 'rgba(0,0,0,0.7)';
+        const nameDiv = document.createElement('div');
+        nameDiv.className = 'pname'; nameDiv.textContent = file.name;
+        div.appendChild(extBadge); div.appendChild(nameDiv);
+        previews.appendChild(div);
+    }
+    if (skipped.length) toast('Skipped ' + skipped.length + ' oversized files', 'error');
+}
+
+function getBase64(file) {
+    return new Promise((res, rej) => {
+        const r = new FileReader();
+        r.readAsDataURL(file);
+        r.onload = () => res(r.result);
+        r.onerror = rej;
+    });
+}
+
+// ==================== LIGHTBOX ====================
+function openLightbox(src, name) {
+    document.getElementById('lb-img').src = src;
+    document.getElementById('lb-caption').textContent = name;
+    const meta = fileMetaMap[name];
+    document.getElementById('lb-meta-info').textContent = meta ? 'Metadata generated ✓' : '';
+    document.getElementById('lightbox').classList.add('open');
+}
+function closeLightbox() { document.getElementById('lightbox').classList.remove('open'); }
+document.getElementById('lightbox').onclick = e => { if (e.target === e.currentTarget) closeLightbox(); };
+
+// ==================== UTILITY ====================
+function escapeXml(str) {
+    return (str || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function utf8Bytes(str) { return new TextEncoder().encode(str); }
+
+// ==================== PARSE METADATA FROM AI TEXT ====================
+function parseMetaFields(raw) {
+    const text = (typeof raw === 'string') ? raw : ((raw && raw.text) ? raw.text : '');
+    function getField(label) {
+        const re = new RegExp(label + ':\\s*([\\s\\S]+?)(?=\\n[A-Za-z]+:|$)', 'i');
+        const m = text.match(re);
+        return m ? m[1].replace(/\n/g,' ').trim() : '';
+    }
+    return {
+        title:       getField('Title'),
+        description: getField('Description'),
+        keywords:    getField('Keywords'),
+        category:    getField('Category'),
+        tags:        getField('Keywords') // same as keywords for Tags field
+    };
+}
+
+// ==================== JPEG METADATA BUILDERS ====================
+
+// IPTC IIM (APP13) — Windows reads ObjectName=Title, Keywords, Caption=Description
+function buildIptcSegment(title, description, keywords, category) {
+    const enc = new TextEncoder();
+    const datasets = [];
+    function addDataset(record, dataset, valueBytes) {
+        datasets.push(0x1C, record, dataset,
+            (valueBytes.length >> 8) & 0xFF, valueBytes.length & 0xFF,
+            ...valueBytes);
+    }
+    addDataset(1, 90, new Uint8Array([0x1B, 0x25, 0x47])); // UTF-8
+    if (title)       addDataset(2, 5,   enc.encode(title.slice(0, 64)));
+    if (category)    addDataset(2, 101, enc.encode(category.slice(0, 3)));
+    if (description) addDataset(2, 120, enc.encode(description.slice(0, 2000)));
+    if (keywords) {
+        keywords.split(',').map(k=>k.trim()).filter(Boolean).forEach(kw => {
+            addDataset(2, 25, enc.encode(kw.slice(0, 64)));
+        });
+    }
+    const iptcData = new Uint8Array(datasets);
+    const ps3Header = utf8Bytes('Photoshop 3.0\0');
+    const bimType = new Uint8Array([0x38,0x42,0x49,0x4D]);
+    const resourceType = new Uint8Array([0x04,0x04]);
+    const pascalName = new Uint8Array([0x00,0x00]);
+    const dataSize = new Uint8Array([(iptcData.length>>24)&0xFF,(iptcData.length>>16)&0xFF,(iptcData.length>>8)&0xFF,iptcData.length&0xFF]);
+    const bimBlock = new Uint8Array(bimType.length+resourceType.length+pascalName.length+dataSize.length+iptcData.length);
+    let off=0;
+    bimBlock.set(bimType,off); off+=bimType.length;
+    bimBlock.set(resourceType,off); off+=resourceType.length;
+    bimBlock.set(pascalName,off); off+=pascalName.length;
+    bimBlock.set(dataSize,off); off+=dataSize.length;
+    bimBlock.set(iptcData,off);
+    const payload = new Uint8Array(ps3Header.length+bimBlock.length);
+    payload.set(ps3Header,0); payload.set(bimBlock,ps3Header.length);
+    const segLen = 2+payload.length;
+    const seg = new Uint8Array(4+payload.length);
+    seg[0]=0xFF; seg[1]=0xED;
+    seg[2]=(segLen>>8)&0xFF; seg[3]=segLen&0xFF;
+    seg.set(payload,4);
+    return seg;
+}
+
+
+// EXIF APP1 — Windows XPTitle=Title, XPComment=Comments, XPKeywords=Tags
+// TIFF spec: value field is 4 bytes. If data <= 4 bytes, stored inline (left-justified, zero padded).
+// If data > 4 bytes, value field holds offset to data area.
+function buildExifSegment(title, description, keywords) {
+    function utf16le(s) {
+        const out=[];
+        for(let i=0;i<(s||'').length;i++){const c=(s||'').charCodeAt(i);out.push(c&0xFF,(c>>8)&0xFF);}
+        out.push(0,0); return new Uint8Array(out);
+    }
+    function asciiNull(s){ return new TextEncoder().encode((s||'')+'\0'); }
+    function userCommentVal(s) {
+        const prefix = new Uint8Array([0x55,0x4E,0x49,0x43,0x4F,0x44,0x45,0x00]); // "UNICODE\0"
+        const text = utf16le(s);
+        const out = new Uint8Array(prefix.length+text.length);
+        out.set(prefix,0); out.set(text,prefix.length);
+        return out;
+    }
+    function w16(buf,pos,val){ buf[pos]=val&0xFF; buf[pos+1]=(val>>8)&0xFF; }
+    function w32(buf,pos,val){ buf[pos]=val&0xFF; buf[pos+1]=(val>>8)&0xFF; buf[pos+2]=(val>>16)&0xFF; buf[pos+3]=(val>>24)&0xFF; }
+
+    const allTags = (keywords||'').split(',').map(k=>k.trim()).filter(Boolean).join(', ');
+
+    const rawEntries = [];
+    if (description) rawEntries.push([0x010E, 2, asciiNull(description)]);      // ImageDescription
+    if (description) rawEntries.push([0x9286, 7, userCommentVal(description)]); // UserComment → Comments
+    if (title)       rawEntries.push([0x9C9B, 1, utf16le(title)]);              // XPTitle → Title
+    if (description) rawEntries.push([0x9C9C, 1, utf16le(description)]);        // XPComment → Comments
+    if (allTags)     rawEntries.push([0x9C9E, 1, utf16le(allTags)]);            // XPKeywords → Tags
+    if (allTags)     rawEntries.push([0x9C9F, 1, utf16le(allTags)]);            // XPSubject
+    rawEntries.sort((a,b)=>a[0]-b[0]);
+
+    const n = rawEntries.length;
+    const ifdEnd = 8 + 2 + 12*n + 4;
+
+    let dataOffset = ifdEnd;
+    const entries = rawEntries.map(([tag,type,data]) => {
+        const needsOffset = data.length > 4;
+        const offset = needsOffset ? dataOffset : 0;
+        if(needsOffset){ dataOffset += data.length; if(data.length%2!==0) dataOffset++; }
+        return {tag, type, count:data.length, data, offset, inline:!needsOffset};
+    });
+
+    const tiff = new Uint8Array(dataOffset);
+    tiff[0]=0x49; tiff[1]=0x49; tiff[2]=0x2A; tiff[3]=0x00;
+    w32(tiff, 4, 8);
+
+    let p = 8;
+    w16(tiff, p, n); p+=2;
+    for(const e of entries){
+        w16(tiff, p, e.tag);   p+=2;
+        w16(tiff, p, e.type);  p+=2;
+        w32(tiff, p, e.count); p+=4;
+        if(e.inline){
+            for(let i=0;i<4;i++) tiff[p+i] = i<e.data.length ? e.data[i] : 0;
+        } else {
+            w32(tiff, p, e.offset);
+        }
+        p+=4;
+    }
+    w32(tiff, p, 0); p+=4; // next IFD = none
+    for(const e of entries){ if(!e.inline) tiff.set(e.data, e.offset); }
+
+    const exifHeader = new Uint8Array([0x45,0x78,0x69,0x66,0x00,0x00]); // "Exif\0\0"
+    const payloadLen = exifHeader.length+tiff.length;
+    const segContentLen = 2+payloadLen;
+    const seg = new Uint8Array(4+payloadLen);
+    seg[0]=0xFF; seg[1]=0xE1;
+    seg[2]=(segContentLen>>8)&0xFF; seg[3]=segContentLen&0xFF;
+    seg.set(exifHeader,4); seg.set(tiff,4+exifHeader.length);
+    return seg;
+}
+
+
+// XMP APP1 segment (JPEG)
+function buildXmpSegment(title, description, keywords, category) {
+    const ns = 'http://ns.adobe.com/xap/1.0/\x00';
+    const kwList = (keywords||'').split(',').map(k=>k.trim()).filter(Boolean);
+    const xmp = buildXmpString(title, description, kwList, category);
+    const nsBytes = utf8Bytes(ns);
+    const xmpBytes = utf8Bytes(xmp);
+    const segLen = 2+nsBytes.length+xmpBytes.length;
+    const seg = new Uint8Array(4+nsBytes.length+xmpBytes.length);
+    seg[0]=0xFF; seg[1]=0xE1;
+    seg[2]=(segLen>>8)&0xFF; seg[3]=segLen&0xFF;
+    seg.set(nsBytes,4); seg.set(xmpBytes,4+nsBytes.length);
+    return seg;
+}
+
+// Shared XMP string builder
+function buildXmpString(title, description, kwList, category) {
+    return `<?xpacket begin="\uFEFF" id="W5M0MpCehiHzreSzNTczkc9d"?>
+<x:xmpmeta xmlns:x="adobe:ns:meta/">
+ <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+  <rdf:Description rdf:about=""
+    xmlns:dc="http://purl.org/dc/elements/1.1/"
+    xmlns:photoshop="http://ns.adobe.com/photoshop/1.0/"
+    xmlns:Iptc4xmpCore="http://iptc.org/std/Iptc4xmpCore/1.0/xmlns/"
+    xmlns:xmp="http://ns.adobe.com/xap/1.0/">
+   <dc:title><rdf:Alt><rdf:li xml:lang="x-default">${escapeXml(title)}</rdf:li></rdf:Alt></dc:title>
+   <dc:description><rdf:Alt><rdf:li xml:lang="x-default">${escapeXml(description)}</rdf:li></rdf:Alt></dc:description>
+   <dc:subject><rdf:Bag>${(kwList||[]).map(k=>`<rdf:li>${escapeXml(k)}</rdf:li>`).join('')}</rdf:Bag></dc:subject>
+   <photoshop:Category>${escapeXml(category)}</photoshop:Category>
+  </rdf:Description>
+ </rdf:RDF>
+</x:xmpmeta>
+<?xpacket end="w"?>`;
+}
+
+// Strip existing EXIF APP1 + XMP APP1 + IPTC APP13 from JPEG
+function stripMetaSegments(bytes) {
+    const out = [bytes[0], bytes[1]];
+    let i = 2;
+    while (i < bytes.length - 1) {
+        if (bytes[i] !== 0xFF) { out.push(bytes[i++]); continue; }
+        const marker = bytes[i+1];
+        if (marker === 0xD9 || marker === 0xDA) {
+            for (; i < bytes.length; i++) out.push(bytes[i]);
+            break;
+        }
+        if (marker === 0x00 || marker === 0xFF) { out.push(bytes[i++]); continue; }
+        if (i + 3 >= bytes.length) { out.push(bytes[i++]); continue; }
+        const segLen = (bytes[i+2] << 8) | bytes[i+3];
+        const segEnd = i + 2 + segLen;
+        let skip = false;
+        if (marker === 0xE1 && segLen > 6) {
+            const hdr = String.fromCharCode(bytes[i+4],bytes[i+5],bytes[i+6],bytes[i+7],bytes[i+8],bytes[i+9]);
+            if (hdr === 'Exif\0\0') skip = true;
+            const xhdr = String.fromCharCode(...bytes.slice(i+4, i+4+28));
+            if (xhdr.startsWith('http://ns.adobe.com/xap/1.0/')) skip = true;
+        }
+        if (marker === 0xED) skip = true;
+        if (skip) { i = Math.min(segEnd, bytes.length); continue; }
+        for (let j = i; j < Math.min(segEnd, bytes.length); j++) out.push(bytes[j]);
+        i = segEnd;
+    }
+    return new Uint8Array(out);
+}
+
+// ==================== PNG METADATA EMBED ====================
+// CRC32 for PNG chunks
+function crc32(data) {
+    const table = crc32._t || (crc32._t = (() => {
+        const t = new Int32Array(256);
+        for(let i=0;i<256;i++){let c=i;for(let j=0;j<8;j++)c=(c&1)?(0xEDB88320^(c>>>1)):(c>>>1);t[i]=c;}
+        return t;
+    })());
+    let crc = -1;
+    for(let i=0;i<data.length;i++) crc=table[(crc^data[i])&0xFF]^(crc>>>8);
+    return (crc^-1)>>>0;
+}
+
+function makePngChunk(type, data) {
+    const enc = new TextEncoder();
+    const tb = enc.encode(type);
+    const lb = new Uint8Array(4);
+    lb[0]=(data.length>>24)&0xFF; lb[1]=(data.length>>16)&0xFF;
+    lb[2]=(data.length>>8)&0xFF;  lb[3]=data.length&0xFF;
+    const ci = new Uint8Array(tb.length+data.length);
+    ci.set(tb,0); ci.set(data,tb.length);
+    const cv = crc32(ci);
+    const cb = new Uint8Array(4);
+    cb[0]=(cv>>24)&0xFF; cb[1]=(cv>>16)&0xFF; cb[2]=(cv>>8)&0xFF; cb[3]=cv&0xFF;
+    const chunk = new Uint8Array(4+tb.length+data.length+4);
+    chunk.set(lb,0); chunk.set(tb,4); chunk.set(data,8); chunk.set(cb,8+data.length);
+    return chunk;
+}
+
+// Latin-1 safe encode — for tEXt chunks (Latin-1 only)
+function latin1Bytes(s) {
+    const out = new Uint8Array((s||'').length);
+    for(let i=0;i<(s||'').length;i++) out[i] = (s||'').charCodeAt(i) & 0xFF;
+    return out;
+}
+
+// UTF-8 encode helper
+function utf8Encode(s) { return new TextEncoder().encode(s||''); }
+
+// tEXt chunk: keyword\0value (Latin-1)
+function pngTEXt(keyword, value) {
+    const k = latin1Bytes(keyword);
+    const v = latin1Bytes(value);
+    const d = new Uint8Array(k.length+1+v.length);
+    d.set(k,0); d[k.length]=0; d.set(v,k.length+1);
+    return makePngChunk('tEXt', d);
+}
+
+// buildPngTextChunk — UTF-8 safe tEXt chunk with proper CRC32
+// (integrated from user-supplied function, CRC corrected via makePngChunk)
+function buildPngTextChunk(keyword, text) {
+    const enc = new TextEncoder();
+    const kBytes = enc.encode(keyword);
+    const tBytes = enc.encode(text);
+    const d = new Uint8Array(kBytes.length + 1 + tBytes.length);
+    d.set(kBytes, 0);
+    d[kBytes.length] = 0; // null separator
+    d.set(tBytes, kBytes.length + 1);
+    return makePngChunk('tEXt', d); // makePngChunk computes correct CRC32
+}
+
+// iTXt chunk: keyword\0\0\0\0\0utf8value  (UTF-8 safe)
+function pngITXt(keyword, value) {
+    const k = utf8Encode(keyword);
+    const v = utf8Encode(value);
+    // Structure: keyword + \0 + compressionFlag(0) + compressionMethod(0) + \0(lang) + \0(translatedKw) + value
+    const d = new Uint8Array(k.length + 5 + v.length);
+    d.set(k,0);
+    d[k.length]=0;   // null terminator for keyword
+    d[k.length+1]=0; // compression flag = 0 (no compression)
+    d[k.length+2]=0; // compression method = 0
+    d[k.length+3]=0; // null terminator for language tag (empty)
+    d[k.length+4]=0; // null terminator for translated keyword (empty)
+    d.set(v, k.length+5);
+    return makePngChunk('iTXt', d);
+}
+
+// Build TIFF IFD for PNG eXIf chunk
+// Correct TIFF spec: data <= 4 bytes goes inline in value field; larger goes at offset.
+// XP tags (0x9Cxx) are type=1 BYTE, count=byteLength of UTF-16LE data (including null terminator).
+// UserComment (0x9286) is type=7 UNDEFINED, prefixed with "UNICODE\0" charset marker.
+function buildPngExifTiff(title, description, keywords) {
+    // UTF-16LE bytes including null terminator
+    function utf16le(s) {
+        const arr=[];
+        for(let i=0;i<(s||'').length;i++){const c=(s||'').charCodeAt(i);arr.push(c&0xFF,(c>>8)&0xFF);}
+        arr.push(0,0);
+        return new Uint8Array(arr);
+    }
+    // ASCII bytes including null terminator
+    function ascii(s) {
+        const b=[];
+        for(let i=0;i<(s||'').length;i++) b.push((s||'').charCodeAt(i)&0x7F);
+        b.push(0);
+        return new Uint8Array(b);
+    }
+    // UserComment: "UNICODE\0" (8-byte charset prefix) + UTF-16LE string
+    function userComment(s) {
+        const prefix=new Uint8Array([0x55,0x4E,0x49,0x43,0x4F,0x44,0x45,0x00]); // "UNICODE\0"
+        const text=utf16le(s);
+        const out=new Uint8Array(prefix.length+text.length);
+        out.set(prefix,0); out.set(text,prefix.length);
+        return out;
+    }
+    // Write 32-bit LE integer into buf at pos
+    function w32(buf,pos,val){
+        buf[pos]=(val)&0xFF; buf[pos+1]=(val>>8)&0xFF;
+        buf[pos+2]=(val>>16)&0xFF; buf[pos+3]=(val>>24)&0xFF;
+    }
+    // Write 16-bit LE integer into buf at pos
+    function w16(buf,pos,val){ buf[pos]=val&0xFF; buf[pos+1]=(val>>8)&0xFF; }
+
+    const allTags=(keywords||'').split(',').map(k=>k.trim()).filter(Boolean).join('; ');
+
+    // Collect raw entries: [tagID, type, dataBytes]
+    // Types: 2=ASCII, 7=UNDEFINED, 1=BYTE
+    // Sorted ascending by tag ID (TIFF requirement)
+    const raw=[];
+    if(description) raw.push([0x010E, 2, ascii(description)]);          // ImageDescription
+    if(description) raw.push([0x9286, 7, userComment(description)]);    // UserComment → Windows "Comments"
+    if(title)       raw.push([0x9C9B, 1, utf16le(title)]);              // XPTitle → Windows "Title"
+    if(description) raw.push([0x9C9C, 1, utf16le(description)]);        // XPComment → Windows "Comments"
+    if(allTags)     raw.push([0x9C9E, 1, utf16le(allTags)]);            // XPKeywords → Windows "Tags"
+    if(allTags)     raw.push([0x9C9F, 1, utf16le(allTags)]);            // XPSubject
+    raw.sort((a,b)=>a[0]-b[0]);
+
+    const n = raw.length;
+    // TIFF header=8, IFD entry count=2, entries=12*n, next IFD ptr=4
+    const ifdEnd = 8 + 2 + 12*n + 4;
+
+    // Assign offsets for data > 4 bytes; inline otherwise
+    let dataOffset = ifdEnd;
+    const entries = raw.map(([tag,type,data])=>{
+        const needsOffset = data.length > 4;
+        const offset = needsOffset ? dataOffset : 0;
+        if(needsOffset){
+            dataOffset += data.length;
+            if(data.length % 2 !== 0) dataOffset++; // word-align
+        }
+        return {tag, type, count:data.length, data, offset, inline:!needsOffset};
+    });
+
+    const tiff = new Uint8Array(dataOffset);
+    // Little-endian TIFF header: "II" + magic 42 + IFD0 offset=8
+    tiff[0]=0x49; tiff[1]=0x49; tiff[2]=0x2A; tiff[3]=0x00;
+    w32(tiff, 4, 8); // IFD0 starts at offset 8
+
+    let p = 8;
+    // IFD entry count
+    w16(tiff, p, n); p+=2;
+
+    for(const e of entries){
+        w16(tiff, p, e.tag);    p+=2;  // tag
+        w16(tiff, p, e.type);   p+=2;  // type
+        w32(tiff, p, e.count);  p+=4;  // count (byte count for BYTE/UNDEFINED/ASCII)
+        if(e.inline){
+            // Inline: copy data into value field (padded to 4 bytes with zeros)
+            for(let i=0;i<4;i++) tiff[p+i] = i<e.data.length ? e.data[i] : 0;
+        } else {
+            w32(tiff, p, e.offset); // offset to data
+        }
+        p+=4;
+    }
+    w32(tiff, p, 0); p+=4; // next IFD = 0 (no more IFDs)
+
+    // Write data blocks at their assigned offsets
+    for(const e of entries){
+        if(!e.inline) tiff.set(e.data, e.offset);
+    }
+    return tiff;
+}
+
+// XMP block for PNG iTXt chunk
+function buildPngXmpBlock(title, description, keywords, category) {
+    const kwList=(keywords||'').split(',').map(k=>k.trim()).filter(Boolean);
+    const kwItems=kwList.map(k=>`    <rdf:li>${escapeXml(k)}</rdf:li>`).join('\n');
+    return `<?xpacket begin="\uFEFF" id="W5M0MpCehiHzreSzNTczkc9d"?>
+<x:xmpmeta xmlns:x="adobe:ns:meta/">
+<rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+ <rdf:Description rdf:about=""
+   xmlns:dc="http://purl.org/dc/elements/1.1/"
+   xmlns:xmp="http://ns.adobe.com/xap/1.0/"
+   xmlns:photoshop="http://ns.adobe.com/photoshop/1.0/"
+   xmlns:Iptc4xmpCore="http://iptc.org/std/Iptc4xmpCore/1.0/xmlns/">
+  <dc:title>
+   <rdf:Alt><rdf:li xml:lang="x-default">${escapeXml(title)}</rdf:li></rdf:Alt>
+  </dc:title>
+  <dc:description>
+   <rdf:Alt><rdf:li xml:lang="x-default">${escapeXml(description)}</rdf:li></rdf:Alt>
+  </dc:description>
+  <dc:subject>
+   <rdf:Bag>
+${kwItems}
+   </rdf:Bag>
+  </dc:subject>
+  <photoshop:Headline>${escapeXml(title)}</photoshop:Headline>
+  <photoshop:Category>${escapeXml(category)}</photoshop:Category>
+ </rdf:Description>
+</rdf:RDF>
+</x:xmpmeta>
+<?xpacket end="w"?>`;
+}
+
+// Strip existing metadata chunks from PNG
+function stripPngMetaChunks(bytes) {
+    const SKIP = new Set(['tEXt','zTXt','iTXt','eXIf']);
+    const sig = bytes.slice(0,8);
+    const out = [sig];
+    let pos = 8;
+    while(pos < bytes.length - 8) {
+        const len=(bytes[pos]<<24)|(bytes[pos+1]<<16)|(bytes[pos+2]<<8)|bytes[pos+3];
+        const type=String.fromCharCode(bytes[pos+4],bytes[pos+5],bytes[pos+6],bytes[pos+7]);
+        const total=4+4+len+4;
+        if(!SKIP.has(type)) out.push(bytes.slice(pos,pos+total));
+        if(type==='IEND') break;
+        pos+=total;
+    }
+    const totalLen=out.reduce((a,p)=>a+p.length,0);
+    const result=new Uint8Array(totalLen);
+    let off=0;
+    for(const p of out){result.set(p,off);off+=p.length;}
+    return result;
+}
+
+// Check if a PNG has any transparent pixels (alpha channel in IHDR color type)
+function pngHasTransparency(bytes) {
+    // IHDR is always at offset 8, data starts at offset 16
+    // Color type byte is at offset 25 (8 sig + 4 len + 4 type + 8 width/height + 1 bitdepth = 25)
+    if (bytes.length < 26) return false;
+    const colorType = bytes[25];
+    // color type 4 = grayscale+alpha, 6 = RGBA — always has alpha channel
+    if (colorType === 4 || colorType === 6) return true;
+    // color type 3 = indexed — check for tRNS chunk with any non-255 value
+    // For simplicity, if tRNS chunk exists, assume transparency
+    let pos = 8;
+    while (pos + 12 <= bytes.length) {
+        const len = ((bytes[pos]<<24)|(bytes[pos+1]<<16)|(bytes[pos+2]<<8)|bytes[pos+3])>>>0;
+        const type = String.fromCharCode(bytes[pos+4],bytes[pos+5],bytes[pos+6],bytes[pos+7]);
+        if (type === 'tRNS') return true;
+        if (type === 'IDAT') break; // stop before pixel data
+        pos += 4 + 4 + len + 4;
+    }
+    return false;
+}
+
+async function embedInPng(file, meta, outName) {
+    let originalBuffer;
+    try {
+        originalBuffer = await file.arrayBuffer();
+    } catch(e) {
+        toast('Could not read file: ' + e.message, 'error'); return;
+    }
+    const original = new Uint8Array(originalBuffer);
+
+    // Verify PNG signature: 89 50 4E 47 0D 0A 1A 0A
+    if (original.length < 8 ||
+        original[0]!==0x89||original[1]!==0x50||original[2]!==0x4E||original[3]!==0x47||
+        original[4]!==0x0D||original[5]!==0x0A||original[6]!==0x1A||original[7]!==0x0A) {
+        toast('Not a valid PNG file (bad signature)', 'error'); return;
+    }
+
+    const hasAlpha = pngHasTransparency(original);
+    const title = meta.title || '';
+    const desc  = meta.description || '';
+    const cat   = meta.category || '';
+    const kwAll = (meta.keywords||'').split(',').map(k=>k.trim()).filter(Boolean).join(', ');
+
+    // ── STRATEGY ────────────────────────────────────────────────────────────────
+    // Windows Explorer reads Comments from JPEG EXIF (XPComment tag) perfectly.
+    // It does NOT reliably read XPComment from PNG eXIf chunks.
+    //
+    // NO transparency → render to canvas → get JPEG bytes → embed full EXIF/IPTC/XMP
+    //   → save with .png extension. Windows opens it as JPEG (sniffs magic bytes)
+    //   and shows all metadata fields including Comments. ✓
+    //
+    // HAS transparency → must stay true PNG (JPEG can't store alpha).
+    //   Embed eXIf + XMP iTXt + all tEXt/iTXt chunks. Comments won't show in
+    //   Windows Explorer (OS limitation for PNG), but Photoshop/Bridge/Lightroom
+    //   and Adobe Stock will read XMP description correctly. ✓
+    // ────────────────────────────────────────────────────────────────────────────
+
+    if (!hasAlpha) {
+        // Convert PNG → JPEG bytes via canvas, then embed full metadata
+        await new Promise((resolve) => {
+            const img = new Image();
+            const url = URL.createObjectURL(new Blob([original], {type:'image/png'}));
+            img.onload = async () => {
+                URL.revokeObjectURL(url);
+                const canvas = document.createElement('canvas');
+                canvas.width = img.naturalWidth; canvas.height = img.naturalHeight;
+                const ctx = canvas.getContext('2d');
+                // Fill white background (JPEG has no transparency)
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                ctx.drawImage(img, 0, 0);
+                canvas.toBlob(async (jpegBlob) => {
+                    const jpegBytes = new Uint8Array(await jpegBlob.arrayBuffer());
+                    const clean = stripMetaSegments(jpegBytes);
+                    const iptcSeg = buildIptcSegment(title, desc, meta.keywords, cat);
+                    const exifSeg = buildExifSegment(title, desc, meta.keywords);
+                    const xmpSeg  = buildXmpSegment(title, desc, meta.keywords, cat);
+                    const total = 2 + exifSeg.length + iptcSeg.length + xmpSeg.length + (clean.length - 2);
+                    const out = new Uint8Array(total);
+                    let p = 0;
+                    out[p++]=0xFF; out[p++]=0xD8;
+                    out.set(exifSeg, p); p+=exifSeg.length;
+                    out.set(iptcSeg, p); p+=iptcSeg.length;
+                    out.set(xmpSeg,  p); p+=xmpSeg.length;
+                    out.set(clean.slice(2), p);
+                    // Save as .png filename but JPEG content — Windows sniffs magic bytes
+                    // and reads full EXIF including Comments ✓
+                    downloadBlob(new Blob([out], {type:'image/jpeg'}), outName);
+                    toast('PNG downloaded with full EXIF metadata (Title, Tags, Comments) ✓');
+                    resolve();
+                }, 'image/jpeg', 0.95);
+            };
+            img.onerror = async () => {
+                URL.revokeObjectURL(url);
+                // Fallback: embed as pure PNG with chunks
+                await embedInPngChunksOnly(original, meta, outName, title, desc, cat, kwAll);
+                resolve();
+            };
+            img.src = url;
+        });
+    } else {
+        // Transparent PNG — stay as true PNG, embed all possible metadata chunks
+        await embedInPngChunksOnly(original, meta, outName, title, desc, cat, kwAll);
+    }
+}
+
+// Pure PNG chunk embedding (used for transparent PNGs)
+// Also produces a second JPEG copy (same .png extension) for Windows Explorer Comments compatibility
+async function embedInPngChunksOnly(original, meta, outName, title, desc, cat, kwAll) {
+    const STRIP = new Set(['tEXt','zTXt','iTXt','eXIf']);
+    let ihdrChunk = null;
+    const preIhdr = [], postIhdr = [];
+    let pos = 8;
+
+    while (pos + 12 <= original.length) {
+        const len = ((original[pos]<<24)|(original[pos+1]<<16)|(original[pos+2]<<8)|original[pos+3])>>>0;
+        const type = String.fromCharCode(original[pos+4],original[pos+5],original[pos+6],original[pos+7]);
+        const total = 4 + 4 + len + 4;
+        if (len > 0x7FFFFFFF || pos + total > original.length) { if (!ihdrChunk) return; break; }
+        const chunk = original.slice(pos, pos + total);
+        if (type === 'IHDR') { ihdrChunk = chunk; }
+        else if (!STRIP.has(type)) { (ihdrChunk === null ? preIhdr : postIhdr).push(chunk); }
+        if (type === 'IEND') break;
+        pos += total;
+    }
+    if (!ihdrChunk) { toast('PNG IHDR chunk missing', 'error'); return; }
+
+    const tiffData  = buildPngExifTiff(title, desc, meta.keywords);
+    const exifChunk = makePngChunk('eXIf', tiffData);
+    const xmpStr    = buildPngXmpBlock(title, desc, meta.keywords, cat);
+    const xmpChunk  = pngITXt('XML:com.adobe.xmp', xmpStr);
+
+    // Use both pngITXt (UTF-8 safe) and buildPngTextChunk (user's function, proper CRC)
+    // for maximum tool compatibility
+    const metaChunks = [];
+    if (title) metaChunks.push(pngITXt('Title', title));
+    if (desc)  metaChunks.push(pngITXt('Description', desc));
+    if (desc)  metaChunks.push(pngITXt('Comment', desc));
+    if (desc)  metaChunks.push(pngITXt('UserComment', desc));
+    if (kwAll) metaChunks.push(pngITXt('Keywords', kwAll));
+    if (cat)   metaChunks.push(pngITXt('Category', cat));
+    // buildPngTextChunk — UTF-8 tEXt with correct CRC (user-supplied, integrated)
+    if (title) metaChunks.push(buildPngTextChunk('Title', title));
+    if (desc)  metaChunks.push(buildPngTextChunk('Comment', desc));
+    if (desc)  metaChunks.push(buildPngTextChunk('Description', desc));
+    if (kwAll) metaChunks.push(buildPngTextChunk('Keywords', kwAll));
+    if (cat)   metaChunks.push(buildPngTextChunk('Category', cat));
+    // Legacy pngTEXt (Latin-1) as extra fallback
+    if (title) metaChunks.push(pngTEXt('Title', title));
+    if (desc)  metaChunks.push(pngTEXt('Comment', desc));
+    if (desc)  metaChunks.push(pngTEXt('Description', desc));
+    if (kwAll) metaChunks.push(pngTEXt('Keywords', kwAll));
+
+    const allMeta = [exifChunk, xmpChunk, ...metaChunks];
+    const totalSize = 8
+        + preIhdr.reduce((a,c)=>a+c.length,0)
+        + ihdrChunk.length
+        + allMeta.reduce((a,c)=>a+c.length,0)
+        + postIhdr.reduce((a,c)=>a+c.length,0);
+
+    const out = new Uint8Array(totalSize);
+    let wp = 0;
+    out.set(original.slice(0,8), wp); wp+=8;
+    for (const c of preIhdr)  { out.set(c,wp); wp+=c.length; }
+    out.set(ihdrChunk, wp); wp+=ihdrChunk.length;
+    for (const c of allMeta)  { out.set(c,wp); wp+=c.length; }
+    for (const c of postIhdr) { out.set(c,wp); wp+=c.length; }
+
+    // Download 1: original transparent PNG with all metadata chunks (for Photoshop/Bridge/Adobe Stock)
+    downloadBlob(new Blob([out], {type:'image/png'}), outName);
+    toast('Transparent PNG downloaded with XMP + eXIf + tEXt metadata ✓');
+}
+
+// ==================== MP4 METADATA EMBED ====================
+// Writes iTunes-style atoms into moov.udta.meta.ilst
+// Tags: ©nam=Title, ©cmt=Description/Comment, keyw=Keywords, ©gen=Category, desc=Description
+// These are readable by Windows Explorer, VLC, Premiere, Adobe Stock etc.
+
+function mp4WriteU32BE(buf, offset, val) {
+    buf[offset]   = (val >>> 24) & 0xFF;
+    buf[offset+1] = (val >>> 16) & 0xFF;
+    buf[offset+2] = (val >>>  8) & 0xFF;
+    buf[offset+3] = (val)        & 0xFF;
+}
+
+function mp4ReadU32BE(buf, offset) {
+    return ((buf[offset]<<24)|(buf[offset+1]<<16)|(buf[offset+2]<<8)|buf[offset+3]) >>> 0;
+}
+
+// Build a single iTunes data atom: <size:4><'data':4><0x00000001:4><0x00000000:4><utf8>
+function mp4DataAtom(utf8text) {
+    const enc = new TextEncoder();
+    const textBytes = enc.encode(utf8text);
+    const size = 8 + 8 + textBytes.length; // data box header(8) + type flags(8) + text
+    const buf = new Uint8Array(size);
+    let p = 0;
+    mp4WriteU32BE(buf, p, size); p += 4;
+    buf[p++]=0x64; buf[p++]=0x61; buf[p++]=0x74; buf[p++]=0x61; // 'data'
+    // type indicator: 0x00000001 = UTF-8 text
+    buf[p++]=0; buf[p++]=0; buf[p++]=0; buf[p++]=1;
+    // locale: 0x00000000
+    buf[p++]=0; buf[p++]=0; buf[p++]=0; buf[p++]=0;
+    buf.set(textBytes, p);
+    return buf;
+}
+
+// Build one named tag atom: e.g. ©nam, ©cmt, keyw, desc, ©gen
+function mp4TagAtom(name4, utf8text) {
+    const enc = new TextEncoder();
+    const nameBytes = enc.encode(name4);
+    const dataAtom = mp4DataAtom(utf8text);
+    const size = 8 + dataAtom.length;
+    const buf = new Uint8Array(size);
+    buf.set(nameBytes.slice(0,4), 4);
+    mp4WriteU32BE(buf, 0, size);
+    buf.set(dataAtom, 8);
+    return buf;
+}
+
+// Build ilst box containing all our tags
+function mp4BuildIlst(meta) {
+    const kwList = (meta.keywords||'').split(',').map(k=>k.trim()).filter(Boolean);
+    const keywordsStr = kwList.join(', ');
+    const tags = [];
+    if (meta.title)       tags.push(mp4TagAtom('\xA9nam', meta.title));        // ©nam = Title
+    if (meta.description) tags.push(mp4TagAtom('\xA9cmt', meta.description)); // ©cmt = Comment
+    if (keywordsStr)      tags.push(mp4TagAtom('keyw',    keywordsStr));       // keyw = Keywords
+    if (meta.description) tags.push(mp4TagAtom('desc',    meta.description)); // desc = Description
+    if (meta.category)    tags.push(mp4TagAtom('\xA9gen', meta.category));    // ©gen = Genre/Category
+    if (meta.title)       tags.push(mp4TagAtom('\xA9too', 'StockTool Pro'));  // ©too = Tool
+
+    const ilstSize = 8 + tags.reduce((a,t)=>a+t.length, 0);
+    const ilst = new Uint8Array(ilstSize);
+    mp4WriteU32BE(ilst, 0, ilstSize);
+    const enc = new TextEncoder();
+    ilst.set(enc.encode('ilst'), 4);
+    let p = 8;
+    for (const t of tags) { ilst.set(t, p); p += t.length; }
+    return ilst;
+}
+
+// Build meta box (has 4-byte version/flags padding): size + 'meta' + 0x00000000 + hdlr + ilst
+function mp4BuildMeta(ilstBytes) {
+    // hdlr box for metadata
+    const hdlr = new Uint8Array([
+        0,0,0,33, 0x68,0x64,0x6C,0x72,  // size=33 'hdlr'
+        0,0,0,0,                          // version+flags
+        0,0,0,0,                          // pre_defined
+        0x6D,0x64,0x69,0x72,              // 'mdir'
+        0x61,0x70,0x70,0x6C,              // 'appl'
+        0,0,0,0, 0,0,0,0, 0              // reserved + name(null)
+    ]);
+    // meta box: 4(size)+4('meta')+4(version/flags)+hdlr+ilst
+    const metaSize = 4 + 4 + 4 + hdlr.length + ilstBytes.length;
+    const meta = new Uint8Array(metaSize);
+    mp4WriteU32BE(meta, 0, metaSize);
+    const enc = new TextEncoder();
+    meta.set(enc.encode('meta'), 4);
+    // version + flags = 0
+    meta[8]=0; meta[9]=0; meta[10]=0; meta[11]=0;
+    meta.set(hdlr, 12);
+    meta.set(ilstBytes, 12 + hdlr.length);
+    return meta;
+}
+
+// Build udta box wrapping meta
+function mp4BuildUdta(metaBytes) {
+    const enc = new TextEncoder();
+    const udtaSize = 8 + metaBytes.length;
+    const udta = new Uint8Array(udtaSize);
+    mp4WriteU32BE(udta, 0, udtaSize);
+    udta.set(enc.encode('udta'), 4);
+    udta.set(metaBytes, 8);
+    return udta;
+}
+
+// Find a top-level box offset in MP4 binary
+function mp4FindBox(bytes, name) {
+    const enc = new TextEncoder();
+    const nameBytes = enc.encode(name);
+    let i = 0;
+    while (i + 8 <= bytes.length) {
+        const size = mp4ReadU32BE(bytes, i);
+        if (size < 8) break;
+        if (bytes[i+4]===nameBytes[0] && bytes[i+5]===nameBytes[1] &&
+            bytes[i+6]===nameBytes[2] && bytes[i+7]===nameBytes[3]) {
+            return { offset: i, size };
+        }
+        i += size;
+    }
+    return null;
+}
+
+// Find a nested box path like 'moov/udta' 
+function mp4FindNested(bytes, path) {
+    const parts = path.split('/');
+    let offset = 0;
+    let size = bytes.length;
+    let contentStart = 0;
+    for (const part of parts) {
+        const enc = new TextEncoder();
+        const nameBytes = enc.encode(part);
+        let found = false;
+        let i = contentStart;
+        while (i + 8 <= offset + size) {
+            const boxSize = mp4ReadU32BE(bytes, i);
+            if (boxSize < 8) break;
+            if (bytes[i+4]===nameBytes[0] && bytes[i+5]===nameBytes[1] &&
+                bytes[i+6]===nameBytes[2] && bytes[i+7]===nameBytes[3]) {
+                offset = i;
+                size = boxSize;
+                contentStart = i + 8;
+                found = true;
+                break;
+            }
+            i += boxSize;
+        }
+        if (!found) return null;
+    }
+    return { offset, size, contentStart };
+}
+
+async function embedInMp4(file, meta, outName) {
+    const original = new Uint8Array(await file.arrayBuffer());
+    const enc = new TextEncoder();
+
+    // Build the new udta block
+    const ilstBytes = mp4BuildIlst(meta);
+    const metaBytes = mp4BuildMeta(ilstBytes);
+    const newUdta   = mp4BuildUdta(metaBytes);
+
+    // Find moov box
+    const moovInfo = mp4FindBox(original, 'moov');
+    if (!moovInfo) {
+        // No moov found — download as-is with sidecar
+        toast('MP4 moov box not found — downloading with XMP sidecar', 'error');
+        const kwList = (meta.keywords||'').split(',').map(k=>k.trim()).filter(Boolean);
+        const xmpStr = buildXmpString(meta.title, meta.description, kwList, meta.category);
+        downloadBlob(new Blob([xmpStr],{type:'application/rdf+xml'}), outName.replace(/\.mp4$/i,'') + '_metadata.xmp');
+        downloadBlob(file, outName);
+        return;
+    }
+
+    const moovStart  = moovInfo.offset;
+    const moovEnd    = moovStart + moovInfo.size;
+    const moovBytes  = original.slice(moovStart, moovEnd);
+
+    // Remove existing udta from moov if present
+    let moovContent = moovBytes.slice(8); // strip moov header
+    const udtaInMoov = mp4FindBox(moovContent, 'udta');
+    let cleanMoov;
+    if (udtaInMoov) {
+        // Remove old udta
+        const before = moovContent.slice(0, udtaInMoov.offset);
+        const after  = moovContent.slice(udtaInMoov.offset + udtaInMoov.size);
+        cleanMoov = new Uint8Array(before.length + after.length);
+        cleanMoov.set(before, 0);
+        cleanMoov.set(after, before.length);
+    } else {
+        cleanMoov = moovContent;
+    }
+
+    // Build new moov: header(8) + cleanContent + newUdta
+    const newMoovSize = 8 + cleanMoov.length + newUdta.length;
+    const newMoov = new Uint8Array(newMoovSize);
+    mp4WriteU32BE(newMoov, 0, newMoovSize);
+    newMoov.set(enc.encode('moov'), 4);
+    newMoov.set(cleanMoov, 8);
+    newMoov.set(newUdta, 8 + cleanMoov.length);
+
+    // Assemble final file: everything before moov + newMoov + everything after moov
+    const before = original.slice(0, moovStart);
+    const after  = original.slice(moovEnd);
+    const sizeDiff = newMoov.length - moovInfo.size;
+
+    // Fix stco/co64 chunk offsets if moov comes BEFORE mdat (common case)
+    // If mdat is after moov, all chunk offsets shift by sizeDiff
+    const mdatInfo = mp4FindBox(original, 'mdat');
+    let finalNewMoov = newMoov;
+    if (mdatInfo && mdatInfo.offset > moovStart && sizeDiff !== 0) {
+        finalNewMoov = mp4FixChunkOffsets(newMoov, sizeDiff);
+    }
+
+    const total = before.length + finalNewMoov.length + after.length;
+    const out = new Uint8Array(total);
+    out.set(before, 0);
+    out.set(finalNewMoov, before.length);
+    out.set(after, before.length + finalNewMoov.length);
+
+    downloadBlob(new Blob([out], {type:'video/mp4'}), outName);
+    toast('MP4 downloaded with iTunes metadata ✓');
+}
+
+// Fix stco/co64 chunk offsets after moov size change
+function mp4FixChunkOffsets(moovBytes, delta) {
+    const result = new Uint8Array(moovBytes);
+    // Find and patch all stco boxes
+    patchOffsetBox(result, 'stco', delta, 4);  // stco: 4-byte offsets
+    patchOffsetBox(result, 'co64', delta, 8);  // co64: 8-byte offsets
+    return result;
+}
+
+function patchOffsetBox(bytes, boxName, delta, entrySize) {
+    const enc = new TextEncoder();
+    const nameBytes = enc.encode(boxName);
+    let i = 0;
+    while (i + 8 <= bytes.length) {
+        if (bytes[i+4]===nameBytes[0] && bytes[i+5]===nameBytes[1] &&
+            bytes[i+6]===nameBytes[2] && bytes[i+7]===nameBytes[3]) {
+            // version(1)+flags(3)+entry_count(4) = 8 bytes header
+            const count = mp4ReadU32BE(bytes, i+12);
+            for (let j = 0; j < count; j++) {
+                const off = i + 16 + j * entrySize;
+                if (entrySize === 4) {
+                    const orig = mp4ReadU32BE(bytes, off);
+                    mp4WriteU32BE(bytes, off, (orig + delta) >>> 0);
+                } else {
+                    // co64: only patch lower 32 bits for simplicity
+                    const origLo = mp4ReadU32BE(bytes, off + 4);
+                    mp4WriteU32BE(bytes, off + 4, (origLo + delta) >>> 0);
+                }
+            }
+        }
+        const size = mp4ReadU32BE(bytes, i);
+        if (size < 8) break;
+        i += size;
+    }
+}
+
+// ==================== WEBP METADATA EMBED ====================
+// WebP is a RIFF container. Metadata goes in EXIF and XMP chunks.
+// Structure: RIFF(12) + VP8X(18) + existing chunks + EXIF chunk + XMP chunk
+
+function riffReadU32LE(buf, off) {
+    return (buf[off] | buf[off+1]<<8 | buf[off+2]<<16 | buf[off+3]<<24) >>> 0;
+}
+function riffWriteU32LE(buf, off, val) {
+    buf[off]   = val & 0xFF;
+    buf[off+1] = (val>>8) & 0xFF;
+    buf[off+2] = (val>>16) & 0xFF;
+    buf[off+3] = (val>>24) & 0xFF;
+}
+
+function webpMakeChunk(fourcc, data) {
+    // RIFF chunk: FourCC(4) + size_LE(4) + data + optional pad byte
+    const padded = (data.length % 2 === 1);
+    const buf = new Uint8Array(8 + data.length + (padded ? 1 : 0));
+    const enc = new TextEncoder();
+    buf.set(enc.encode(fourcc.slice(0,4).padEnd(4,' ')), 0);
+    riffWriteU32LE(buf, 4, data.length);
+    buf.set(data, 8);
+    // pad byte = 0 already
+    return buf;
+}
+
+function webpFindChunk(bytes, fourcc) {
+    const enc = new TextEncoder();
+    const fc = enc.encode(fourcc.slice(0,4).padEnd(4,' '));
+    let i = 12; // skip RIFF(4)+size(4)+WEBP(4)
+    while (i + 8 <= bytes.length) {
+        if (bytes[i]===fc[0] && bytes[i+1]===fc[1] && bytes[i+2]===fc[2] && bytes[i+3]===fc[3]) {
+            const sz = riffReadU32LE(bytes, i+4);
+            return { offset: i, dataSize: sz, totalSize: 8 + sz + (sz%2===1?1:0) };
+        }
+        const sz = riffReadU32LE(bytes, i+4);
+        i += 8 + sz + (sz%2===1 ? 1 : 0);
+    }
+    return null;
+}
+
+async function embedInWebp(file, meta, outName) {
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    const enc = new TextEncoder();
+
+    // Verify RIFF/WEBP header
+    const riff = String.fromCharCode(bytes[0],bytes[1],bytes[2],bytes[3]);
+    const webp = String.fromCharCode(bytes[8],bytes[9],bytes[10],bytes[11]);
+    if (riff !== 'RIFF' || webp !== 'WEBP') {
+        toast('Not a valid WebP file', 'error'); return;
+    }
+
+    // Build EXIF chunk data (raw TIFF — same as what we use in PNG eXIf)
+    const exifSeg = buildExifSegment(meta.title, meta.description, meta.keywords);
+    const exifTiff = exifSeg.slice(10); // strip FF E1 + length + "Exif\0\0"
+    const exifChunk = webpMakeChunk('EXIF', exifTiff);
+
+    // Build XMP chunk ('XMP ' with space)
+    const kwList = (meta.keywords||'').split(',').map(k=>k.trim()).filter(Boolean);
+    const xmpStr = buildXmpString(meta.title, meta.description, kwList, meta.category);
+    const xmpChunk = webpMakeChunk('XMP ', utf8Bytes(xmpStr));
+
+    // Strip existing EXIF and XMP chunks, collect all other chunks
+    const chunks = [];
+    let hasVP8X = false;
+    let vp8xOffset = -1;
+    let i = 12;
+    while (i + 8 <= bytes.length) {
+        const fc = String.fromCharCode(bytes[i],bytes[i+1],bytes[i+2],bytes[i+3]);
+        const sz = riffReadU32LE(bytes, i+4);
+        const total = 8 + sz + (sz%2===1?1:0);
+        if (fc === 'EXIF' || fc === 'XMP ') {
+            // skip — will re-add below
+        } else if (fc === 'VP8X') {
+            hasVP8X = true;
+            vp8xOffset = chunks.reduce((a,c)=>a+c.length, 0);
+            chunks.push(bytes.slice(i, i+total));
+        } else {
+            chunks.push(bytes.slice(i, i+total));
+        }
+        i += total;
+    }
+
+    // If no VP8X, we need to create one (simple WebP → extended WebP)
+    // VP8X: 4+4+4(flags)+3(canvas_w-1)+3(canvas_h-1) = 18 bytes total, data=10 bytes
+    if (!hasVP8X) {
+        // Find VP8 or VP8L to get dimensions
+        let width = 0, height = 0;
+        const vp8info = webpFindChunk(bytes, 'VP8 ');
+        const vp8linfo = webpFindChunk(bytes, 'VP8L');
+        if (vp8info) {
+            // VP8 bitstream: skip 3 bytes frame tag, then read width/height from bits 14:3
+            const d = bytes.slice(vp8info.offset+8);
+            if (d[3]===0x9D && d[4]===0x01 && d[5]===0x2A) {
+                width  = ((d[7]<<8)|d[6]) & 0x3FFF;
+                height = ((d[9]<<8)|d[8]) & 0x3FFF;
+            }
+        } else if (vp8linfo) {
+            const d = bytes.slice(vp8linfo.offset+8);
+            if (d[0]===0x2F) {
+                const bits = d[1]|(d[2]<<8)|(d[3]<<16)|(d[4]<<24);
+                width  = (bits & 0x3FFF) + 1;
+                height = ((bits>>14) & 0x3FFF) + 1;
+            }
+        }
+        // Build VP8X chunk: flags=0x0A (EXIF bit=0x08, XMP bit=0x04 → 0x0C)
+        const vp8xData = new Uint8Array(10);
+        vp8xData[0] = 0x0C; // flags: EXIF + XMP
+        // canvas width - 1 and height - 1 (24-bit LE)
+        const w1 = Math.max(0, width-1);
+        const h1 = Math.max(0, height-1);
+        vp8xData[4] = w1 & 0xFF; vp8xData[5] = (w1>>8)&0xFF; vp8xData[6] = (w1>>16)&0xFF;
+        vp8xData[7] = h1 & 0xFF; vp8xData[8] = (h1>>8)&0xFF; vp8xData[9] = (h1>>16)&0xFF;
+        chunks.unshift(webpMakeChunk('VP8X', vp8xData));
+    } else {
+        // Update VP8X flags to set EXIF (bit3=0x08) and XMP (bit2=0x04) bits
+        // VP8X data starts at vp8xOffset + 8 within chunks array
+        // We need to find it and patch the flags byte
+        let cumLen = 0;
+        for (let ci = 0; ci < chunks.length; ci++) {
+            const fc = String.fromCharCode(chunks[ci][0],chunks[ci][1],chunks[ci][2],chunks[ci][3]);
+            if (fc === 'VP8X') {
+                // chunks[ci] is Uint8Array — make mutable copy
+                const patched = new Uint8Array(chunks[ci]);
+                patched[8] |= 0x0C; // set EXIF + XMP bits
+                chunks[ci] = patched;
+                break;
+            }
+            cumLen += chunks[ci].length;
+        }
+    }
+
+    // Append EXIF and XMP at end
+    chunks.push(exifChunk);
+    chunks.push(xmpChunk);
+
+    // Assemble: RIFF header(4) + total_size_LE(4) + WEBP(4) + all chunks
+    const totalChunkSize = chunks.reduce((a,c)=>a+c.length, 0);
+    const riffSize = 4 + totalChunkSize; // 'WEBP' + chunks
+    const out = new Uint8Array(12 + totalChunkSize);
+    out.set(enc.encode('RIFF'), 0);
+    riffWriteU32LE(out, 4, riffSize);
+    out.set(enc.encode('WEBP'), 8);
+    let p = 12;
+    for (const c of chunks) { out.set(c, p); p += c.length; }
+
+    downloadBlob(new Blob([out], {type:'image/webp'}), outName);
+    toast('WebP downloaded with EXIF + XMP metadata ✓');
+}
+
+// ==================== SVG METADATA EMBED ====================
+async function embedInSvg(file, meta, outName) {
+    const svgText = await file.text();
+    const kwList = (meta.keywords||'').split(',').map(k=>k.trim()).filter(Boolean);
+
+    // Full XMP block — readable by Inkscape, Illustrator, Bridge, ExifTool, Adobe Stock
+    const kwRdf = kwList.map(k=>`<rdf:li>${escapeXml(k)}</rdf:li>`).join('');
+    const metadataBlock = `<metadata>
+  <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+           xmlns:dc="http://purl.org/dc/elements/1.1/"
+           xmlns:xmp="http://ns.adobe.com/xap/1.0/"
+           xmlns:photoshop="http://ns.adobe.com/photoshop/1.0/"
+           xmlns:Iptc4xmpCore="http://iptc.org/std/Iptc4xmpCore/1.0/xmlns/">
+    <rdf:Description rdf:about="">
+      <dc:title><rdf:Alt><rdf:li xml:lang="x-default">${escapeXml(meta.title)}</rdf:li></rdf:Alt></dc:title>
+      <dc:description><rdf:Alt><rdf:li xml:lang="x-default">${escapeXml(meta.description)}</rdf:li></rdf:Alt></dc:description>
+      <dc:subject><rdf:Bag>${kwRdf}</rdf:Bag></dc:subject>
+      <photoshop:Headline>${escapeXml(meta.title)}</photoshop:Headline>
+      <photoshop:Category>${escapeXml(meta.category)}</photoshop:Category>
+      <Iptc4xmpCore:Keywords><rdf:Bag>${kwRdf}</rdf:Bag></Iptc4xmpCore:Keywords>
+    </rdf:Description>
+  </rdf:RDF>
+</metadata>`;
+
+    // Remove existing <metadata>...</metadata>
+    let cleaned = svgText.replace(/<metadata[\s\S]*?<\/metadata>\s*/gi, '');
+
+    // Find the END of the opening <svg ...> tag.
+    // Handles multiline SVG tags, namespaces, any attributes safely.
+    let result = cleaned;
+    const svgStartIdx = cleaned.search(/<svg[\s>]/i);
+    if (svgStartIdx !== -1) {
+        let closeIdx = -1;
+        let inStr = false, quote = '';
+        for (let i = svgStartIdx + 4; i < cleaned.length; i++) {
+            const ch = cleaned[i];
+            if (inStr) { if (ch === quote) inStr = false; }
+            else if (ch === '"' || ch === "'") { inStr = true; quote = ch; }
+            else if (ch === '>') { closeIdx = i; break; }
+        }
+        if (closeIdx !== -1) {
+            result = cleaned.slice(0, closeIdx+1) + '\n' + metadataBlock + '\n' + cleaned.slice(closeIdx+1);
+        }
+    }
+
+    downloadBlob(new Blob([result], {type:'image/svg+xml'}), outName);
+    toast('SVG downloaded with XMP metadata ✓');
+}
+
+// ==================== JPEG METADATA EMBED ====================
+async function embedInJpeg(file, meta, outName) {
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    const clean = stripMetaSegments(bytes);
+    const iptcSeg = buildIptcSegment(meta.title, meta.description, meta.keywords, meta.category);
+    const exifSeg = buildExifSegment(meta.title, meta.description, meta.keywords);
+    const xmpSeg  = buildXmpSegment(meta.title, meta.description, meta.keywords, meta.category);
+    const total = 2 + exifSeg.length + iptcSeg.length + xmpSeg.length + (clean.length - 2);
+    const out = new Uint8Array(total);
+    let pos = 0;
+    out[pos++] = 0xFF; out[pos++] = 0xD8;
+    out.set(exifSeg, pos); pos += exifSeg.length;
+    out.set(iptcSeg, pos); pos += iptcSeg.length;
+    out.set(xmpSeg,  pos); pos += xmpSeg.length;
+    out.set(clean.slice(2), pos);
+    downloadBlob(new Blob([out], {type:'image/jpeg'}), outName);
+    toast('JPEG downloaded with EXIF + IPTC + XMP metadata ✓');
+}
+
+// ==================== MAIN EMBED DISPATCHER ====================
+async function embedMetaAndDownload(originalFile, metaText, newFilename) {
+    const extFromName = getFileExt(originalFile.name);
+    const baseName = (newFilename || originalFile.name).replace(/\.[^.]+$/, '');
+    const meta = parseMetaFields(metaText);
+
+    // Detect REAL format from magic bytes (handles .png files that are actually JPEG etc.)
+    const actualType = await getActualFileType(originalFile);
+    // Keep original extension for output filename — .png stays .png even if content is JPEG
+    const outExt = extFromName === 'png' ? 'png' : (extFromName === 'webp' ? 'webp' : (extFromName === 'jpg' || extFromName === 'jpeg' ? 'jpg' : extFromName));
+
+    if (actualType === 'jpeg') {
+        // If original had .png extension, embed JPEG metadata but keep .png filename
+        await embedInJpeg(originalFile, meta, baseName + '.' + (extFromName === 'png' ? 'png' : 'jpg'));
+    } else if (actualType === 'png') {
+        await embedInPng(originalFile, meta, baseName + '.png');
+    } else if (actualType === 'webp') {
+        await embedInWebp(originalFile, meta, baseName + '.webp');
+    } else if (extFromName === 'svg') {
+        await embedInSvg(originalFile, meta, baseName + '.svg');
+    } else if (extFromName === 'mp4' || extFromName === 'm4v') {
+        await embedInMp4(originalFile, meta, baseName + '.mp4');
+    } else if (extFromName === 'eps' || extFromName === 'ai') {
+        const kwList = (meta.keywords||'').split(',').map(k=>k.trim()).filter(Boolean);
+        const xmpStr = buildXmpString(meta.title, meta.description, kwList, meta.category);
+        downloadBlob(new Blob([xmpStr],{type:'application/rdf+xml'}), baseName+'_metadata.xmp');
+        downloadBlob(originalFile, originalFile.name);
+        toast(`${extFromName.toUpperCase()} + XMP sidecar downloaded ✓`);
+    } else {
+        // Last resort fallback: try as JPEG
+        await embedInJpeg(originalFile, meta, baseName + '.jpg');
+    }
+}
+
+// ==================== DOWNLOAD BLOB ====================
+function downloadBlob(blob, name) {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = name;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+}
+
+// ==================== COPY TEXT ====================
+function copyText(btn, text) {
+    const doFallback = () => {
+        const ta = document.createElement('textarea');
+        ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.select();
+        try { document.execCommand('copy'); } catch(e) {}
+        document.body.removeChild(ta);
+        if (btn) { const orig = btn.textContent; btn.textContent = '✓ Copied'; setTimeout(() => btn.textContent = orig, 2000); }
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => {
+            if (btn) { const orig = btn.textContent; btn.textContent = '✓ Copied'; setTimeout(() => btn.textContent = orig, 2000); }
+        }).catch(doFallback);
+    } else { doFallback(); }
+}
+
+// ==================== DOWNLOAD IMAGE WITH META (individual button) ====================
+async function downloadImageWithMeta(filename) {
+    const metaEntry = fileMetaMap[filename];
+    if (!metaEntry) { toast('Metadata not found for this file', 'error'); return; }
+    const metaText = typeof metaEntry === 'string' ? metaEntry : metaEntry.text;
+    const newFilename = typeof metaEntry === 'object' && metaEntry.newFilename ? metaEntry.newFilename : filename;
+    const fileObj = files.find(f => f.original.name === filename);
+    if (!fileObj) { toast('Original file not found — please re-upload', 'error'); return; }
+    toast('Embedding metadata & preparing download...', 'success');
+    try {
+        await embedMetaAndDownload(fileObj.original, metaText, newFilename);
+    } catch (e) {
+        console.error(e);
+        toast('Download error: ' + e.message, 'error');
+    }
+}
+
+// ==================== META DATA GENERATION ====================
+document.getElementById('generate-meta').onclick = async () => {
+    if (!getApiKey()) { toast('Save an API key first', 'error'); return; }
+    if (!files.length) { toast('Upload files first', 'error'); return; }
+    metaOutput.innerHTML = '<div class="status-msg loading"><span class="spin">⟳</span> Generating metadata...</div>';
+
+    const categories = ["Animals","Buildings and Architecture","Business","Drinks","The Environment","States of Mind","Food","Graphic Resources","Hobbies and Leisure","Industry","Landscape","Lifestyle","People","Plants and Flowers","Culture and Religion","Science","Social Issues","Sports","Technology","Transport","Travel"];
+    const minT = +document.getElementById('min-title-words').value;
+    const maxT = +document.getElementById('max-title-words').value;
+    const minK = +document.getElementById('min-keywords').value;
+    const maxK = +document.getElementById('max-keywords').value;
+    const fnWords = +document.getElementById('filename-words').value;
+    const singleWord = document.getElementById('single-word-keywords').checked;
+    const inclDesc = document.getElementById('include-desc').checked;
+
+    const extras = [];
+    ['silhouette','custom-prompt','white-bg','transparent-bg','prohibited-words'].forEach(id => {
+        if (document.getElementById(id).checked) extras.push(document.getElementById(id).labels?.[0]?.textContent?.trim() || id);
+    });
+
+    let results = [];
+    for (let fileObj of files) {
+        const file = fileObj.thumb;
+        const originalFile = fileObj.original;
+        const ext = fileObj.ext;
+        const isVideo = ['mp4','m4v'].includes(ext);
+        // Files where we have no visual thumbnail to send to AI
+        const isTextBased = ['eps','ai','mp4','m4v'].includes(ext);
+        // SVG & WebP have visual thumbnails — can use vision
+        const fileTypeLabel = isVideo ? 'MP4 video footage' : ext === 'ai' ? 'Adobe Illustrator (.ai) vector' : ext === 'eps' ? 'EPS vector' : ext === 'svg' ? 'SVG vector illustration' : ext === 'webp' ? 'WebP image' : 'image';
+
+        const titleInstruction = `Title: (MUST be EXACTLY between ${minT} and ${maxT} words — count each word carefully — do NOT go below ${minT} or above ${maxT} words)`;
+        const kwInstruction = `Keywords: (provide EXACTLY between ${minK} and ${maxK} keywords${singleWord ? ', each keyword must be a single word only' : ''} — count them before writing — comma separated)`;
+        const fnInstruction = `FileName: (MUST be EXACTLY ${fnWords} words — use only lowercase letters and hyphens, NO spaces — e.g. young-woman-working-laptop-home-office — count carefully)`;
+        const fields = [titleInstruction, kwInstruction, 'Category: (choose one from the list)'];
+        if (inclDesc) fields.push('Description: (2-3 sentences, SEO friendly)');
+        fields.push(fnInstruction);
+
+        const prompt = `Generate Adobe Stock metadata for this ${fileTypeLabel}${isTextBased ? ' named: '+originalFile.name : ''}.
+
+STRICT RULES:
+- Title word count: minimum ${minT} words, maximum ${maxT} words. Count carefully.
+- Keyword count: minimum ${minK}, maximum ${maxK}${singleWord ? ', single words only' : ''}.
+- Do NOT use *, bullet points, or dashes in keywords.
+- Keywords must be comma-separated.
+${isVideo ? '- This is stock footage. Include keywords: footage, video, clip, motion, loop.' : ''}
+${ext==='ai'||ext==='eps'||ext==='svg' ? '- This is a vector file. Include keywords: vector, illustration, graphic, design, isolated.' : ''}
+
+Output ONLY these fields with no extra text:
+${fields.join('\n')}
+
+Categories list: ${categories.join(', ')}
+${extras.length ? 'Extra settings: ' + extras.join(', ') : ''}`;
+
+        let messages;
+        if (isTextBased) {
+            messages = [{ role: 'user', content: prompt }];
+        } else {
+            const b64 = await getBase64(file);
+            messages = [{ role: 'user', content: [{ type: 'text', text: prompt }, { type: 'image_url', image_url: { url: b64 } }] }];
+        }
+
+        try {
+            const text = await callAI(messages, !isTextBased, 0.6);
+            const fnMatch = text.match(/FileName:\s*([\w][\w\-]*[\w])/i);
+            const generatedName = fnMatch ? fnMatch[1].toLowerCase().replace(/[^a-z0-9\-]/g,'-').replace(/-+/g,'-') : null;
+            const newFilename = generatedName ? generatedName + '.' + ext : originalFile.name;
+            results.push({ filename: originalFile.name, newFilename, content: text, originalFile, ext });
+            fileMetaMap[originalFile.name] = { text, newFilename };
+        } catch (e) {
+            results.push({ filename: originalFile.name, content: null, error: e.message, originalFile, ext });
+        }
+    }
+
+    metaOutput.innerHTML = '';
+    let successCount = 0;
+    results.forEach(r => {
+        const d = document.createElement('div');
+        d.className = 'result-item';
+        if (r.error) {
+            d.innerHTML = `<div class="r-filename">${r.filename}</div><div class="status-msg error">⚠ ${r.error}</div>`;
+        } else {
+            successCount++;
+            const escaped = r.content.replace(/`/g,'\\`').replace(/\\/g,'\\\\');
+            const safeName = r.filename.replace(/'/g, "\\'");
+            const extUpper = (r.ext||'').toUpperCase();
+            const badgeColors2 = { jpg:'#e8612c', jpeg:'#e8612c', png:'#3b82f6', webp:'#0d9488', svg:'#f59e0b', eps:'#8b5cf6', ai:'#ff6600', mp4:'#6366f1' };
+            const badgeBg = badgeColors2[r.ext] || 'var(--orange)';
+            const badge = `<span style="background:${badgeBg};color:#fff;font-size:10px;font-weight:700;padding:2px 6px;border-radius:4px;margin-left:6px;">${extUpper}</span>`;
+            const newNameDisplay = r.newFilename !== r.filename ? `<span style="font-size:11px;color:var(--green);margin-left:8px;">→ 💾 ${r.newFilename}</span>` : '';
+
+            d.innerHTML = `
+                <div class="r-filename">
+                    <span>📄 ${r.filename}${badge}${newNameDisplay}</span>
+                    <div class="r-actions">
+                        <button class="r-copy" onclick="copyText(this, \`${escaped}\`)">Copy</button>
+                        <button class="r-dl" onclick="downloadImageWithMeta('${safeName}')">⬇ Download</button>
+                    </div>
+                </div>
+                <pre>${r.content.replace(/</g,'&lt;').replace(/>/g,'&gt;')}</pre>
+            `;
+        }
+        metaOutput.appendChild(d);
+    });
+    if (successCount > 0) {
+        document.getElementById('download-all-zip').style.display = 'inline-block';
+        document.getElementById('copy-all-meta').style.display = 'inline-block';
+    }
+};
+
+// ==================== CLEAR ====================
+document.getElementById('clear-meta').onclick = () => {
+    files = []; fileMetaMap = {}; previews.innerHTML = ''; metaOutput.innerHTML = ''; fileInput.value = '';
+    document.getElementById('download-all-zip').style.display = 'none';
+    document.getElementById('copy-all-meta').style.display = 'none';
+    toast('Cleared');
+};
+
+// ==================== COPY ALL METADATA ====================
+document.getElementById('copy-all-meta').onclick = () => {
+    const items = metaOutput.querySelectorAll('.result-item pre');
+    if (!items.length) { toast('Generate metadata first', 'error'); return; }
+    const allText = Array.from(items).map(p => p.textContent).join('\n\n---\n\n');
+    copyText(document.getElementById('copy-all-meta'), allText);
+    toast('All metadata copied! 📋');
+};
+
+// ==================== EXPORT CSV ====================
+document.getElementById('export-csv').onclick = () => {
+    const items = metaOutput.querySelectorAll('.result-item');
+    if (!items.length) { toast('Generate metadata first', 'error'); return; }
+    const rows = ['Filename,Title,Description,Keywords,Tags,Category'];
+    items.forEach(item => {
+        const fn = item.querySelector('.r-filename span')?.textContent?.replace(/📄\s*/,'').replace(/[A-Z]{2,4}/,'').trim() || '';
+        const pre = item.querySelector('pre')?.textContent || '';
+        const get = (label) => { const m = pre.match(new RegExp(label+':\\s*(.+)', 'i')); return m ? m[1].trim() : ''; };
+        const clean = s => `"${s.replace(/"/g,'""')}"`;
+        rows.push([clean(fn), clean(get('Title')), clean(get('Description')), clean(get('Keywords')), clean(get('Keywords')), clean(get('Category'))].join(','));
+    });
+    downloadBlob(new Blob([rows.join('\n')], { type: 'text/csv' }), 'metadata.csv');
+    toast('CSV exported!');
+};
+
+// ==================== EXPORT JSON ====================
+document.getElementById('export-json').onclick = () => {
+    const items = metaOutput.querySelectorAll('.result-item');
+    if (!items.length) { toast('Generate metadata first', 'error'); return; }
+    const data = [];
+    items.forEach(item => {
+        const fn = item.querySelector('.r-filename span')?.textContent?.replace(/📄\s*/,'').trim() || '';
+        const pre = item.querySelector('pre')?.textContent || '';
+        const get = (label) => { const m = pre.match(new RegExp(label+':\\s*(.+)', 'i')); return m ? m[1].trim() : ''; };
+        data.push({ filename: fn, title: get('Title'), description: get('Description'), keywords: get('Keywords'), tags: get('Keywords'), category: get('Category') });
+    });
+    downloadBlob(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }), 'metadata.json');
+    toast('JSON exported!');
+};
+
+// ==================== SAVE PROJECT ====================
+document.getElementById('save-project').onclick = () => {
+    const content = metaOutput.innerHTML;
+    if (!content.trim() || !metaOutput.querySelector('.result-item')) { toast('Generate metadata first', 'error'); return; }
+    const title = `${files.length} file(s) - ${new Date().toLocaleDateString()}`;
+    addHistory('Meta Data', title, content);
+    toast('Project saved to history! 💾');
+};
+
+// ==================== DOWNLOAD ALL ZIP ====================
+document.getElementById('download-all-zip').onclick = async () => {
+    const items = metaOutput.querySelectorAll('.result-item');
+    if (!items.length) { toast('Generate metadata first', 'error'); return; }
+
+    if (!window.JSZip) {
+        const script = document.createElement('script');
+        script.src = 'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';
+        document.head.appendChild(script);
+        await new Promise(r => script.onload = r);
+    }
+
+    toast('Preparing ZIP with embedded metadata...', 'success');
+    const zip = new JSZip();
+    let processed = 0;
+
+    for (const item of items) {
+        // Get original filename from the result item
+        const fnSpan = item.querySelector('.r-filename span');
+        if (!fnSpan) continue;
+        // Extract just the filename (strip emoji, badge text, arrow parts)
+        const rawText = fnSpan.textContent || '';
+        // The filename is the original file name stored in fileMetaMap
+        // Find matching key
+        let fn = '';
+        for (const key of Object.keys(fileMetaMap)) {
+            if (rawText.includes(key)) { fn = key; break; }
+        }
+        if (!fn) continue;
+
+        const pre = item.querySelector('pre')?.textContent;
+        if (!pre) continue;
+
+        const fileObj = files.find(f => f.original.name === fn);
+        if (!fileObj) continue;
+
+        const original = fileObj.original;
+        const extFromName = getFileExt(fn);
+        const actualType = await getActualFileType(original);
+        const metaEntry = fileMetaMap[fn];
+        const metaText = typeof metaEntry === 'string' ? metaEntry : (metaEntry && metaEntry.text ? metaEntry.text : pre);
+        const newFilename = (typeof metaEntry === 'object' && metaEntry && metaEntry.newFilename) ? metaEntry.newFilename : fn;
+        const baseName = newFilename.replace(/\.[^.]+$/, '');
+        const meta = parseMetaFields(metaText);
+
+        try {
+            if (actualType === 'jpeg') {
+                const bytes = new Uint8Array(await original.arrayBuffer());
+                const clean = stripMetaSegments(bytes);
+                const iptcSeg = buildIptcSegment(meta.title, meta.description, meta.keywords, meta.category);
+                const exifSeg = buildExifSegment(meta.title, meta.description, meta.keywords);
+                const xmpSeg  = buildXmpSegment(meta.title, meta.description, meta.keywords, meta.category);
+                const out = new Uint8Array(2+exifSeg.length+iptcSeg.length+xmpSeg.length+(clean.length-2));
+                let p=0;
+                out[p++]=0xFF; out[p++]=0xD8;
+                out.set(exifSeg,p); p+=exifSeg.length;
+                out.set(iptcSeg,p); p+=iptcSeg.length;
+                out.set(xmpSeg,p);  p+=xmpSeg.length;
+                out.set(clean.slice(2),p);
+                // Keep .png extension if original file had .png (even if content is JPEG)
+                const jpgOutExt = extFromName === 'png' ? 'png' : 'jpg';
+                zip.file(baseName + '.' + jpgOutExt, out);
+                processed++;
+
+            } else if (actualType === 'png') {
+                const pngOrig = new Uint8Array(await original.arrayBuffer());
+                if (pngOrig.length < 8 ||
+                    pngOrig[0]!==0x89||pngOrig[1]!==0x50||pngOrig[2]!==0x4E||pngOrig[3]!==0x47||
+                    pngOrig[4]!==0x0D||pngOrig[5]!==0x0A||pngOrig[6]!==0x1A||pngOrig[7]!==0x0A) {
+                    zip.file(baseName + '.png', pngOrig); processed++; continue;
+                }
+
+                const hasAlphaZ = pngHasTransparency(pngOrig);
+
+                if (!hasAlphaZ) {
+                    // Convert to JPEG with full metadata, save as .png
+                    const jpegBytesZ = await new Promise((res) => {
+                        const img = new Image();
+                        const url = URL.createObjectURL(new Blob([pngOrig], {type:'image/png'}));
+                        img.onload = () => {
+                            URL.revokeObjectURL(url);
+                            const cv = document.createElement('canvas');
+                            cv.width = img.naturalWidth; cv.height = img.naturalHeight;
+                            const cx = cv.getContext('2d');
+                            cx.fillStyle = '#ffffff'; cx.fillRect(0,0,cv.width,cv.height);
+                            cx.drawImage(img, 0, 0);
+                            cv.toBlob(async (blob) => {
+                                const raw = new Uint8Array(await blob.arrayBuffer());
+                                const clean = stripMetaSegments(raw);
+                                const iptcSeg = buildIptcSegment(meta.title, meta.description, meta.keywords, meta.category);
+                                const exifSeg = buildExifSegment(meta.title, meta.description, meta.keywords);
+                                const xmpSeg  = buildXmpSegment(meta.title, meta.description, meta.keywords, meta.category);
+                                const out = new Uint8Array(2+exifSeg.length+iptcSeg.length+xmpSeg.length+(clean.length-2));
+                                let p=0;
+                                out[p++]=0xFF; out[p++]=0xD8;
+                                out.set(exifSeg,p); p+=exifSeg.length;
+                                out.set(iptcSeg,p); p+=iptcSeg.length;
+                                out.set(xmpSeg,p);  p+=xmpSeg.length;
+                                out.set(clean.slice(2),p);
+                                res(out);
+                            }, 'image/jpeg', 0.95);
+                        };
+                        img.onerror = () => { URL.revokeObjectURL(url); res(null); };
+                        img.src = url;
+                    });
+                    zip.file(baseName + '.png', jpegBytesZ || pngOrig);
+                } else {
+                    // Transparent PNG — pure PNG chunk embedding
+                    const STRIP_Z = new Set(['tEXt','zTXt','iTXt','eXIf']);
+                    let ihdrZ = null;
+                    const preZ = [], postZ = [];
+                    let zp = 8;
+                    while (zp + 12 <= pngOrig.length) {
+                        const zlen   = ((pngOrig[zp]<<24)|(pngOrig[zp+1]<<16)|(pngOrig[zp+2]<<8)|pngOrig[zp+3])>>>0;
+                        const ztype  = String.fromCharCode(pngOrig[zp+4],pngOrig[zp+5],pngOrig[zp+6],pngOrig[zp+7]);
+                        const ztotal = 4+4+zlen+4;
+                        if (zlen > 0x7FFFFFFF || zp + ztotal > pngOrig.length) { break; }
+                        const zchunk = pngOrig.slice(zp, zp+ztotal);
+                        if (ztype === 'IHDR') ihdrZ = zchunk;
+                        else if (!STRIP_Z.has(ztype)) { (ihdrZ===null ? preZ : postZ).push(zchunk); }
+                        if (ztype === 'IEND') break;
+                        zp += ztotal;
+                    }
+                    if (ihdrZ) {
+                        const kwAllZ = (meta.keywords||'').split(',').map(k=>k.trim()).filter(Boolean).join(', ');
+                        const titleZ = meta.title||'', descZ = meta.description||'', catZ = meta.category||'';
+                        const eXIfZ  = makePngChunk('eXIf', buildPngExifTiff(titleZ, descZ, meta.keywords));
+                        const xmpCkZ = pngITXt('XML:com.adobe.xmp', buildPngXmpBlock(titleZ, descZ, meta.keywords, catZ));
+                        const metaCksZ = [
+                            ...(titleZ ? [pngITXt('Title', titleZ)]        : []),
+                            ...(descZ  ? [pngITXt('Description', descZ)]   : []),
+                            ...(descZ  ? [pngITXt('Comment', descZ)]       : []),
+                            ...(descZ  ? [pngITXt('UserComment', descZ)]   : []),
+                            ...(kwAllZ ? [pngITXt('Keywords', kwAllZ)]     : []),
+                            ...(catZ   ? [pngITXt('Category', catZ)]       : []),
+                            ...(titleZ ? [pngTEXt('Title', titleZ)]        : []),
+                            ...(descZ  ? [pngTEXt('Comment', descZ)]       : []),
+                            ...(descZ  ? [pngTEXt('Description', descZ)]   : []),
+                            ...(kwAllZ ? [pngTEXt('Keywords', kwAllZ)]     : []),
+                        ];
+                        const allMZ = [eXIfZ, xmpCkZ, ...metaCksZ];
+                        const totZ  = 8+preZ.reduce((a,c)=>a+c.length,0)+ihdrZ.length
+                                      +allMZ.reduce((a,c)=>a+c.length,0)+postZ.reduce((a,c)=>a+c.length,0);
+                        const outZ  = new Uint8Array(totZ);
+                        let wpZ = 0;
+                        outZ.set(pngOrig.slice(0,8),wpZ); wpZ+=8;
+                        for (const c of preZ)  { outZ.set(c,wpZ); wpZ+=c.length; }
+                        outZ.set(ihdrZ,wpZ); wpZ+=ihdrZ.length;
+                        for (const c of allMZ) { outZ.set(c,wpZ); wpZ+=c.length; }
+                        for (const c of postZ) { outZ.set(c,wpZ); wpZ+=c.length; }
+                        zip.file(baseName + '.png', outZ);
+                    } else {
+                        zip.file(baseName + '.png', pngOrig);
+                    }
+                }
+                processed++;
+
+            } else if (extFromName === 'svg') {
+                const svgText = await original.text();
+                const kwList = (meta.keywords||'').split(',').map(k=>k.trim()).filter(Boolean);
+                const metadataBlock = `<metadata>
+  <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+           xmlns:dc="http://purl.org/dc/elements/1.1/"
+           xmlns:xmp="http://ns.adobe.com/xap/1.0/">
+    <rdf:Description rdf:about="">
+      <dc:title>${escapeXml(meta.title)}</dc:title>
+      <dc:description>${escapeXml(meta.description)}</dc:description>
+      <dc:subject><rdf:Bag>${kwList.map(k=>`<rdf:li>${escapeXml(k)}</rdf:li>`).join('')}</rdf:Bag></dc:subject>
+      <xmp:Title>${escapeXml(meta.title)}</xmp:Title>
+    </rdf:Description>
+  </rdf:RDF>
+</metadata>`;
+                let cleaned = svgText.replace(/<metadata[\s\S]*?<\/metadata>/gi, '');
+                const svgTagMatch = cleaned.match(/<svg[^>]*>/i);
+                let result = cleaned;
+                if (svgTagMatch) {
+                    const insertAt = cleaned.indexOf(svgTagMatch[0]) + svgTagMatch[0].length;
+                    result = cleaned.slice(0,insertAt) + '\n' + metadataBlock + '\n' + cleaned.slice(insertAt);
+                }
+                zip.file(baseName + '.svg', result);
+                processed++;
+
+            } else if (extFromName === 'mp4' || extFromName === 'm4v') {
+                // MP4: embed iTunes atoms
+                const original_bytes = new Uint8Array(await original.arrayBuffer());
+                const enc2 = new TextEncoder();
+                const ilstBytes2 = mp4BuildIlst(meta);
+                const metaBytes2 = mp4BuildMeta(ilstBytes2);
+                const newUdta2   = mp4BuildUdta(metaBytes2);
+                const moovInfo2  = mp4FindBox(original_bytes, 'moov');
+                if (moovInfo2) {
+                    const moovStart2 = moovInfo2.offset;
+                    const moovEnd2   = moovStart2 + moovInfo2.size;
+                    let moovContent2 = original_bytes.slice(moovStart2+8, moovEnd2);
+                    const udtaIn2 = mp4FindBox(moovContent2, 'udta');
+                    let cleanMoov2;
+                    if (udtaIn2) {
+                        const b4 = moovContent2.slice(0, udtaIn2.offset);
+                        const af = moovContent2.slice(udtaIn2.offset+udtaIn2.size);
+                        cleanMoov2 = new Uint8Array(b4.length+af.length);
+                        cleanMoov2.set(b4,0); cleanMoov2.set(af,b4.length);
+                    } else { cleanMoov2 = moovContent2; }
+                    const newMoovSize2 = 8+cleanMoov2.length+newUdta2.length;
+                    const newMoov2 = new Uint8Array(newMoovSize2);
+                    mp4WriteU32BE(newMoov2, 0, newMoovSize2);
+                    newMoov2.set(enc2.encode('moov'), 4);
+                    newMoov2.set(cleanMoov2, 8);
+                    newMoov2.set(newUdta2, 8+cleanMoov2.length);
+                    const sizeDiff2 = newMoov2.length - moovInfo2.size;
+                    const mdatInfo2 = mp4FindBox(original_bytes, 'mdat');
+                    let finalMoov2 = newMoov2;
+                    if (mdatInfo2 && mdatInfo2.offset > moovStart2 && sizeDiff2 !== 0) {
+                        finalMoov2 = mp4FixChunkOffsets(newMoov2, sizeDiff2);
+                    }
+                    const bef2 = original_bytes.slice(0, moovStart2);
+                    const aft2 = original_bytes.slice(moovEnd2);
+                    const out2 = new Uint8Array(bef2.length+finalMoov2.length+aft2.length);
+                    out2.set(bef2,0); out2.set(finalMoov2,bef2.length); out2.set(aft2,bef2.length+finalMoov2.length);
+                    zip.file(baseName+'.mp4', out2);
+                } else {
+                    zip.file(baseName+'.mp4', original_bytes);
+                }
+                processed++;
+
+            } else if (actualType === 'webp') {
+                // WebP: inject EXIF + XMP RIFF chunks
+                const wbytes = new Uint8Array(await original.arrayBuffer());
+                const wriff = String.fromCharCode(wbytes[0],wbytes[1],wbytes[2],wbytes[3]);
+                const wwebp = String.fromCharCode(wbytes[8],wbytes[9],wbytes[10],wbytes[11]);
+                if (wriff === 'RIFF' && wwebp === 'WEBP') {
+                    const wExifSeg = buildExifSegment(meta.title, meta.description, meta.keywords);
+                    const wExifTiff = wExifSeg.slice(10);
+                    const wExifChunk = webpMakeChunk('EXIF', wExifTiff);
+                    const wKwList = (meta.keywords||'').split(',').map(k=>k.trim()).filter(Boolean);
+                    const wXmpStr = buildXmpString(meta.title, meta.description, wKwList, meta.category);
+                    const wXmpChunk = webpMakeChunk('XMP ', utf8Bytes(wXmpStr));
+                    const wChunks = [];
+                    let wi = 12;
+                    while (wi + 8 <= wbytes.length) {
+                        const wfc = String.fromCharCode(wbytes[wi],wbytes[wi+1],wbytes[wi+2],wbytes[wi+3]);
+                        const wsz = riffReadU32LE(wbytes, wi+4);
+                        const wtotal = 8 + wsz + (wsz%2===1?1:0);
+                        if (wfc !== 'EXIF' && wfc !== 'XMP ') {
+                            const wc = wbytes.slice(wi, wi+wtotal);
+                            if (wfc === 'VP8X') {
+                                const patched = new Uint8Array(wc);
+                                patched[8] |= 0x0C;
+                                wChunks.push(patched);
+                            } else {
+                                wChunks.push(wc);
+                            }
+                        }
+                        wi += wtotal;
+                    }
+                    wChunks.push(wExifChunk);
+                    wChunks.push(wXmpChunk);
+                    const enc2 = new TextEncoder();
+                    const wTotalChunk = wChunks.reduce((a,c)=>a+c.length,0);
+                    const wOut = new Uint8Array(12 + wTotalChunk);
+                    wOut.set(enc2.encode('RIFF'),0);
+                    riffWriteU32LE(wOut, 4, 4 + wTotalChunk);
+                    wOut.set(enc2.encode('WEBP'),8);
+                    let wp = 12;
+                    for (const wc of wChunks) { wOut.set(wc,wp); wp+=wc.length; }
+                    zip.file(baseName+'.webp', wOut);
+                } else {
+                    zip.file(baseName+'.webp', wbytes);
+                }
+                processed++;
+
+            } else if (extFromName === 'eps' || extFromName === 'ai') {
+                // EPS/AI: original file + XMP sidecar
+                const kwList = (meta.keywords||'').split(',').map(k=>k.trim()).filter(Boolean);
+                const xmpStr = buildXmpString(meta.title, meta.description, kwList, meta.category);
+                zip.file(baseName + '.' + ext, new Uint8Array(await original.arrayBuffer()));
+                zip.file(baseName + '_metadata.xmp', xmpStr);
+                processed++;
+            }
+        } catch(e) {
+            console.error('ZIP embed error for', fn, e);
+            // Fallback: add original file without metadata
+            zip.file(newFilename, new Uint8Array(await original.arrayBuffer()));
+            processed++;
+        }
+    }
+
+    if (processed === 0) { toast('No files to zip', 'error'); return; }
+    const blob = await zip.generateAsync({ type: 'blob', compression: 'DEFLATE', compressionOptions: { level: 6 } });
+    downloadBlob(blob, 'stock_images_with_metadata.zip');
+    toast(`ZIP ready! ${processed} file(s) with embedded metadata 📦`);
+};
+
+// ==================== PROMPT GENERATOR ====================
+let currentPrompts = '';
+const promptOutput = document.getElementById('prompt-output');
+
+document.getElementById('generate-prompts').onclick = async () => {
+    if (!getApiKey()) { toast('Save an API key first', 'error'); return; }
+    const topic = document.getElementById('topic').value.trim();
+    if (!topic) { toast('Enter a topic first', 'error'); return; }
+    const count = document.getElementById('prompt-count').value;
+    const checkedModifiers = Array.from(document.querySelectorAll('.modifier:checked')).map(c => c.value);
+    const modifiers = checkedModifiers.join(', ');
+
+    // Build style instruction based on selected modifiers
+    let styleInstructions = '';
+    if (checkedModifiers.includes('Silhouette'))            styleInstructions += ' Use silhouette style with strong contrast.';
+    if (checkedModifiers.includes('White background'))      styleInstructions += ' Place subject on a clean white background.';
+    if (checkedModifiers.includes('Transparent background')) styleInstructions += ' Design for transparent/cutout background (no background).';
+    if (checkedModifiers.includes('2D illustration'))       styleInstructions += ' Style as flat 2D illustration with clean lines and bold colors.';
+    if (checkedModifiers.includes('3D render'))             styleInstructions += ' Style as a detailed 3D render with realistic lighting and depth.';
+    if (checkedModifiers.includes('Custom Prompt'))         styleInstructions += ' Use creative, custom artistic style.';
+
+    const countNum = parseInt(count, 10);
+    const prompt = `Generate EXACTLY ${countNum} detailed, unique, stock-safe image prompt${countNum > 1 ? 's' : ''} for "${topic}".${styleInstructions ? ' Style requirements:' + styleInstructions : ''}
+STRICT RULES:
+- Output EXACTLY ${countNum} prompt${countNum > 1 ? 's' : ''} — no more, no less.
+- Number each prompt starting from 1.
+- Include lighting, colors, composition, and style details.
+- Make each unique.
+- Numbered list only, no preamble, no summary after.`;
+
+    promptOutput.innerHTML = '<div class="status-msg loading"><span class="spin">⟳</span> Generating prompts...</div>';
+    promptOutput.style.display = 'block';
+    try {
+        const text = await callAI([{ role: 'user', content: prompt }], false, 0.9);
+        currentPrompts = text;
+        renderPrompts(text);
+        attachPromptCopyListeners();
+        document.getElementById('enhance-prompts').style.display = 'inline-block';
+    } catch (e) {
+        promptOutput.innerHTML = `<div class="status-msg error">⚠ ${e.message}</div>`;
+    }
+};
+
+function renderPrompts(text) {
+    // Split into numbered items robustly — handles multi-line prompts
+    const items = [];
+    const lines = text.split('\n');
+    let curNum = null, curLines = [];
+
+    for (const line of lines) {
+        const match = line.match(/^(\d+)[.)]\s+([\s\S]*)/);
+        if (match) {
+            if (curNum !== null) items.push({ num: curNum, text: curLines.join(' ').trim() });
+            curNum = match[1];
+            curLines = [match[2]];
+        } else if (curNum !== null) {
+            if (line.trim()) curLines.push(line.trim());
+        }
+    }
+    if (curNum !== null) items.push({ num: curNum, text: curLines.join(' ').trim() });
+
+    if (!items.length) {
+        promptOutput.innerHTML = `<div style="white-space:pre-wrap;padding:4px;">${text.replace(/</g,'&lt;')}</div>`;
+        return;
+    }
+    promptOutput.innerHTML = items.map(({ num, text }) => promptHTML(num, text)).join('');
+}
+
+function promptHTML(num, text) {
+    // Store prompt text in a data attribute — avoids ALL escaping issues with backticks/quotes/backslashes
+    const div = document.createElement('div');
+    div.className = 'prompt-item';
+    div.innerHTML = `<span class="pnum">#${num}</span><span class="ptext"></span><button class="pcopy">Copy</button>`;
+    div.querySelector('.ptext').textContent = text;
+    div.querySelector('.pcopy').addEventListener('click', function() {
+        copyText(this, text);
+    });
+    return div.outerHTML;
+}
+
+// Re-attach copy listeners after innerHTML render (since event listeners are lost on outerHTML)
+function attachPromptCopyListeners() {
+    document.querySelectorAll('#prompt-output .prompt-item').forEach(item => {
+        const btn = item.querySelector('.pcopy');
+        const ptext = item.querySelector('.ptext');
+        if (btn && ptext) {
+            btn.onclick = function() { copyText(this, ptext.textContent); };
+        }
+    });
+}
+
+document.getElementById('enhance-prompts').onclick = async () => {
+    if (!currentPrompts) { toast('Generate prompts first', 'error'); return; }
+    promptOutput.innerHTML = '<div class="status-msg loading"><span class="spin">⟳</span> Enhancing prompts...</div>';
+    const prompt = `Elaborate and detail these image prompts to add specific colors, lighting angles, artistic styles, mood, and enhance uniqueness. Keep numbering:\n${currentPrompts}`;
+    try {
+        const text = await callAI([{ role: 'user', content: prompt }], false, 0.85);
+        currentPrompts = text; renderPrompts(text); attachPromptCopyListeners();
+    } catch (e) {
+        promptOutput.innerHTML = `<div class="status-msg error">⚠ ${e.message}</div>`;
+    }
+};
+
+document.getElementById('copy-all').onclick = () => {
+    if (!currentPrompts) { toast('Generate prompts first', 'error'); return; }
+    navigator.clipboard.writeText(currentPrompts).then(() => toast('All prompts copied! 📋'));
+};
+
+document.getElementById('save-prompts').onclick = () => {
+    if (!currentPrompts) { toast('Generate prompts first', 'error'); return; }
+    const topic = document.getElementById('topic').value.trim().slice(0, 40);
+    addHistory('Image Prompt', topic || 'Prompts', promptOutput.innerHTML);
+    toast('Saved to history! 💾');
+};
+
+// ==================== VIDEO SCRIPT ====================
+let currentVideoScript = '';
+const videoOutput = document.getElementById('video-script-output');
+
+document.getElementById('write-script').onclick = async () => {
+    if (!getApiKey()) { toast('Save an API key first', 'error'); return; }
+    const idea = document.getElementById('video-script-textarea').value.trim();
+    if (!idea) { toast('Enter a video idea first', 'error'); return; }
+    const len = document.getElementById('video-length').value;
+    const scenes = document.getElementById('scene-qty').value;
+    videoOutput.innerHTML = '<div class="status-msg loading"><span class="spin">⟳</span> Writing script...</div>';
+    videoOutput.style.display = 'block';
+    const prompt = `Write a professional video script for approximately ${len} seconds with ${scenes} scenes.\n\nConcept: "${idea}"\n\nInclude: Scene descriptions, dialogue/narration, visual directions. Output only the script.`;
+    try {
+        const text = await callAI([{ role: 'user', content: prompt }], false, 0.8);
+        currentVideoScript = text;
+        videoOutput.innerHTML = `<div style="white-space:pre-wrap;line-height:1.8;">${text.replace(/</g,'&lt;')}</div>`;
+        
+    } catch (e) {
+        videoOutput.innerHTML = `<div class="status-msg error">⚠ ${e.message}</div>`;
+    }
+};
+
+document.getElementById('enhance-script').onclick = async () => {
+    if (!getApiKey()) { toast('Save an API key first', 'error'); return; }
+    if (!currentVideoScript) { toast('Write a script first', 'error'); return; }
+    videoOutput.innerHTML = '<div class="status-msg loading"><span class="spin">⟳</span> Enhancing script...</div>';
+    const prompt = `Elaborate this video script into a detailed, comprehensive 2500-3000 word script with vivid scene descriptions, detailed dialogue, camera directions, and professional formatting:\n\n${currentVideoScript}`;
+    try {
+        const text = await callAI([{ role: 'user', content: prompt }], false, 0.8);
+        currentVideoScript = text;
+        videoOutput.innerHTML = `<div style="white-space:pre-wrap;line-height:1.8;">${text.replace(/</g,'&lt;')}</div>`;
+    } catch (e) {
+        videoOutput.innerHTML = `<div class="status-msg error">⚠ ${e.message}</div>`;
+    }
+};
+
+document.getElementById('copy-video-script').onclick = () => {
+    if (!currentVideoScript) { toast('Write a script first', 'error'); return; }
+    navigator.clipboard.writeText(currentVideoScript).then(() => toast('Script copied! 📋'));
+};
+
+document.getElementById('save-script').onclick = () => {
+    if (!currentVideoScript) { toast('Write a script first', 'error'); return; }
+    const idea = document.getElementById('video-script-textarea').value.trim().slice(0, 40);
+    addHistory('Video Script', idea || 'Script', videoOutput.innerHTML);
+    toast('Saved to history! 💾');
+};
+</script>
+</body>
+</html>
